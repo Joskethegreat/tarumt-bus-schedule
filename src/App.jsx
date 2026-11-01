@@ -92,7 +92,7 @@ function App() {
           {t("footerDesigned")}
         </p>
 
-        <p className="footer-text"><i>{t("footerLastUpdated")} 23 Oct 2026</i></p>
+        <p className="footer-text"><i>{t("footerLastUpdated")} 1 Nov 2026</i></p>
 
         <nav className="footer-links" aria-label={t("footerInfo")}>
           <a href={`${import.meta.env.BASE_URL}terms.html`}>{t("footerTerms")}</a>

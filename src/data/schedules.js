@@ -84,7 +84,8 @@ export const schedules = {
     },
   },
 
-  "normal-sem-2026-1": {
+  // Normal Semester (02 Nov – 20 Dec 2026), from the schedule dated 30-Oct-26.
+  "normal-sem-2026-2": {
     "wangsa-maju": {
       toCampus: {
         monThu: [
@@ -102,13 +103,12 @@ export const schedules = {
           { time: "9:30 AM" },
           { time: "9:45 AM" },
           { time: "10:00 AM" },
-          // TODO: continue filling in the rest of the Wangsa Maju
-          // "TO CAMPUS" Mon-Thu times from the schedule image.
         ],
         friday: [
           { note: "Wangsa Maju Section 2 > Hospital ATM Tuanku Mizan > Wangsa Metroview bus stop > LRT Wangsa Maju > Tarvilla > East Campus(Gate 7)" },
           { time: "7:20 AM" },
           { time: "7:35 AM" },
+          { time: "7:45 AM" },
           { time: "8:00 AM" },
           { time: "8:15 AM" },
           { time: "8:30 AM" },
@@ -170,6 +170,7 @@ export const schedules = {
           { time: "10:30 AM" },
           { time: "10:40 AM" },
           { time: "11:00 AM" },
+          { time: "11:10 AM" },
           { time: "11:20 AM" },
           { time: "11:40 AM" },
           { time: "12:00 PM" },
@@ -245,7 +246,7 @@ export const schedules = {
           { time: "2:20 PM"},
           { time: "3:25 PM"},
           { time: "4:20 PM"},
-          { time: "5:20 PM"},
+          { time: "5:15 PM"},
           { time: "6:10 PM"},
           { note: "Bus Stop 3(CITC) > Bus Stop 1(CITC) > Melati Utama > Junction near LRT Taman Melati > PV9 > DK Suites Apartment > PV12 > PV10 > TARUMT" },
           { time: "7:30 PM"},
@@ -263,7 +264,7 @@ export const schedules = {
           { time: "4:20 PM" },
           { time: "5:20 PM" },
           { time: "6:10 PM" },
-          { note: "Bus Stop 3(CITC) > Melati Utama > Junction near LRT Taman Melati > PV9 > DK Suites Apartment > PV12 > PV10 > TARUMT" },
+          { note: "Bus Stop 3(CITC) > Bus Stop 1(CITC) > Melati Utama > Junction near LRT Taman Melati > PV9 > DK Suites Apartment > PV12 > PV10 > TARUMT" },
           { time: "7:30 PM" },
           { time: "8:25 PM" },
           { time: "9:10 PM" },
@@ -301,7 +302,7 @@ export const schedules = {
           { time: "9:20 AM", note: "Teratai Residency" },
           { time: "9:30 AM", note: "PV18" },
           { time: "9:40 AM",note: "Teratai Residency" },
-          { time: "9:50 AM", note: "PV18" },
+          { time: "9:55 AM", note: "PV18" },
         ],
         friday: [
           { note: "PV18 > Teratai Residency > Prima Setapak > Whole Fruit Market > Setapak Central > East Campus(Gate 7)" },
@@ -319,7 +320,7 @@ export const schedules = {
           { time: "9:20 AM", note: "Teratai Residency" },
           { time: "9:30 AM", note: "PV18" },
           { time: "9:40 AM",note: "Teratai Residency" },
-          { time: "9:50 AM", note: "PV18" },
+          { time: "9:55 AM", note: "PV18" },
         ],
         saturday: [
           { note: "PV18 > Teratai Residency > Prima Setapak > Whole Fruit Market > Setapak Central > East Campus(Gate 7)" },
@@ -338,7 +339,7 @@ export const schedules = {
           { time: "10:30 AM" },
           { time: "10:45 AM" },
           { time: "11:15 AM" },
-          { time: "11:30 AM" },
+          { time: "11:35 AM" },
           { time: "12:00 PM" },
           { time: "12:15 PM" },
           { time: "12:45 PM" },
@@ -400,11 +401,11 @@ export const schedules = {
           { time: "10:35 AM" },
           { time: "11:20 AM" },
           { time: "12:10 PM" },
-          { time: "2:00 PM" },
-          { time: "2:45 PM" },
-          { time: "3:30 PM" },
-          { time: "4:15 PM" },
-          { time: "5:15 PM" },
+          { time: "2:00 PM", note: "PV12/128" },
+          { time: "2:45 PM", note: "PV12/128" },
+          { time: "3:30 PM", note: "PV12/128" },
+          { time: "4:15 PM", note: "PV12/128" },
+          { time: "5:15 PM", note: "PV12/128" },
           { note: "Bus Stop 4(CITC) > Bus Stop 3(CITC) > Bus Stop 1(CITC)> Melati Utama > Junction MU > PV12 Mydin > PV18 > Teratai Residency > Prima Setapak > The Nest > PV128 > Stop near Setapak Central > East Campus(Gate 7) > Bus Stop 3(CITC)" },
           { time: "5:45 PM" },
           { time: "6:45 PM" },
@@ -493,7 +494,6 @@ export const schedules = {
           { time: "1:45 PM" },
           { time: "2:00 PM" },
           { time: "2:10 PM" },
-          { time: "2:15 PM" },
           { time: "2:20 PM" },
           { time: "2:30 PM" },
           { time: "2:45 PM" },
@@ -513,8 +513,8 @@ export const schedules = {
           { time: "4:50 PM" },
           { time: "5:00 PM" },
           { time: "5:10 PM" },
-          { time: "5:20 PM" },
-          { time: "5:30 PM" },
+          { time: "5:15 PM" },
+          { time: "5:25 PM" },
           { time: "5:35 PM" },
           { time: "5:45 PM" },
           { time: "6:00 PM" },
@@ -599,7 +599,7 @@ export const schedules = {
 
   // TODO: repeat this whole pattern for every other period in periods.js —
   // "orientation-week-2026", "study-leave-may-2026", "exam-may-06-07-11", etc.
-  // Copy the "normal-sem-2026-1" block above, rename the key, and fill in
+  // Copy the "normal-sem-2026-2" block above, rename the key, and fill in
   // times from the matching PDF page. Leave empty arrays [] for combinations
   // that don't exist (e.g. Saturday for a period with hasSaturday: false —
   // you can just omit that dayGroup entirely).

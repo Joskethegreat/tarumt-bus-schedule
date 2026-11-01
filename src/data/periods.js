@@ -14,6 +14,15 @@
 
 export const periods = [
   {
+    id: "normal-sem-2026-2",
+    label: "Normal Semester (02 Nov – 20 Dec 2026)",
+    type: "range",
+    validFrom: "2026-11-02",
+    validTo: "2026-12-20",
+    hasFriday: true,
+    hasSaturday: true,
+  },
+  {
     id: "sem-holiday-oct-2026",
     label: "Semester Holiday (12 Oct – 31 Oct 2026)",
     type: "range",
@@ -32,17 +41,6 @@ export const periods = [
     hasFriday: true,
     hasSaturday: false,
   },
-  */
-  {
-    id: "normal-sem-2026-1",
-    label: "Normal Semester (15 Jun – 20 Sep 2026)",
-    type: "range",
-    validFrom: "2026-06-15",
-    validTo: "2026-09-20",
-    hasFriday: true,
-    hasSaturday: true, 
-  },
-  /*
   {
     id: "study-leave-may-2026",
     label: "Study Leave (04 May – 05 May 2026)",
