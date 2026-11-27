@@ -1,18 +1,37 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { schedules } from "../data/schedules";
 import MapModal from "./MapModal";
+import ScheduleCheck from "./ScheduleCheck";
 import { useLanguage } from "../context/LanguageContext";
 import { downloadSchedulePdf } from "../utils/schedulePdf";
+import { findCurrentPeriod, todayDayGroup, parseTime } from "../utils/today";
 
 // Shows the filtered bus times, with a Mon-Thu / Friday / Saturday toggle
 // if the selected period has more than one day-group available.
 
+// A route note ("A > B > C") rather than a time or a "Prayer break" row.
+function isRouteNote(entry) {
+  return !entry.time && entry.note && entry.note !== "Prayer break";
+}
+
 export default function ScheduleResults({ periodId, routeId, direction, periodMeta, routeMeta }) {
   const { t } = useLanguage();
-  const [dayGroup, setDayGroup] = useState("monThu");
+  // Open on today's tab (Friday / Saturday) when this period has data for it.
+  const [dayGroup, setDayGroup] = useState(() => {
+    const today = todayDayGroup();
+    return today && schedules?.[periodId]?.[routeId]?.[direction]?.[today] ? today : "monThu";
+  });
   const [mapOpen, setMapOpen] = useState(false);
   const [selectedNote, setSelectedNote] = useState(null);
+  const [focusStep, setFocusStep] = useState(null);
   const [saving, setSaving] = useState(false);
+  const [now, setNow] = useState(() => new Date());
+
+  // Keep the "next bus" countdown current.
+  useEffect(() => {
+    const id = setInterval(() => setNow(new Date()), 30000);
+    return () => clearInterval(id);
+  }, []);
 
   async function savePdf() {
     setSaving(true);
@@ -37,6 +56,27 @@ export default function ScheduleResults({ periodId, routeId, direction, periodMe
     friday: t("friday"),
     saturday: t("saturday"),
   };
+
+  // Only mark departed / next buses when looking at today's timetable.
+  const isLive =
+    Boolean(periodMeta && findCurrentPeriod([periodMeta], now)) &&
+    dayGroup === todayDayGroup(now);
+  const nowMinutes = now.getHours() * 60 + now.getMinutes();
+  const nextIndex = isLive
+    ? times.findIndex((entry) => {
+        const mins = parseTime(entry.time);
+        return mins !== null && mins >= nowMinutes;
+      })
+    : -1;
+
+  function countdown(mins) {
+    const diff = mins - nowMinutes;
+    if (diff <= 0) return t("countdownNow");
+    if (diff < 60) return t("countdownMin").replace("{m}", diff);
+    return t("countdownHour")
+      .replace("{h}", Math.floor(diff / 60))
+      .replace("{m}", diff % 60);
+  }
 
   return (
     <div className="results">
@@ -63,31 +103,60 @@ export default function ScheduleResults({ periodId, routeId, direction, periodMe
         </p>
       ) : (
         <ul className="time-list">
-          {times.map((entry, index) => (
-            <li key={index}>
-              {entry.time}
-              {entry.note ? (
-                <>
-                  <span className="note"> ({entry.note})</span>
-                  {!entry.time && entry.note !== "Prayer break" && (
-                    <div className="map-link-container">
-                      <a
-                        href="#"
-                        className="map-link"
-                        onClick={(e) => {
-                          e.preventDefault();
-                          setSelectedNote(entry.note);
-                          setMapOpen(true);
-                        }}
-                      >
-                        {t("clickToViewRoute")}
-                      </a>
-                    </div>
-                  )}
-                </>
-              ) : null}
-            </li>
-          ))}
+          {times.map((entry, index) => {
+            if (isRouteNote(entry)) {
+              const stops = entry.note.split(">").map((s) => s.trim()).filter(Boolean);
+              return (
+                <li key={index} className="route-row">
+                  <ol className="route-stops">
+                    {stops.map((stop, i) => (
+                      <li key={i}>
+                        <button
+                          type="button"
+                          className="route-stop-btn"
+                          title={t("showOnMap")}
+                          onClick={() => {
+                            setSelectedNote(entry.note);
+                            setFocusStep(i + 1);
+                            setMapOpen(true);
+                          }}
+                        >
+                          {stop}
+                        </button>
+                      </li>
+                    ))}
+                  </ol>
+                  <div className="map-link-container">
+                    <a
+                      href="#"
+                      className="map-link"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        setSelectedNote(entry.note);
+                        setFocusStep(null);
+                        setMapOpen(true);
+                      }}
+                    >
+                      {t("clickToViewRoute")}
+                    </a>
+                  </div>
+                </li>
+              );
+            }
+
+            const mins = isLive ? parseTime(entry.time) : null;
+            const departed = mins !== null && mins < nowMinutes;
+            const isNext = index === nextIndex;
+            const className = [departed && "departed", isNext && "next"].filter(Boolean).join(" ");
+
+            return (
+              <li key={index} className={className || undefined} aria-current={isNext ? "time" : undefined}>
+                {entry.time}
+                {entry.note ? <span className="note"> ({entry.note})</span> : null}
+                {isNext && <span className="next-badge">{countdown(mins)}</span>}
+              </li>
+            );
+          })}
         </ul>
       )}
 
@@ -104,10 +173,20 @@ export default function ScheduleResults({ periodId, routeId, direction, periodMe
         </svg>
       </button>
 
+      {/* Fresh question for each timetable the student looks at */}
+      <ScheduleCheck
+        key={`${routeId}-${direction}-${periodId}-${dayGroup}`}
+        routeMeta={routeMeta}
+        direction={direction}
+        periodMeta={periodMeta}
+        dayGroup={dayGroup}
+      />
+
       <MapModal
         isOpen={mapOpen}
         onClose={() => setMapOpen(false)}
         note={selectedNote}
+        focusStep={focusStep}
         subtitle={[routeMeta?.label, t(direction)].filter(Boolean).join(" · ")}
       />
     </div>

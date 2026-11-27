@@ -62,3 +62,40 @@ export function CoffeeIcon(props) {
     </Icon>
   );
 }
+
+// Road-sign style "directions": a turn arrow inside a diamond.
+export function DirectionsIcon(props) {
+  return (
+    <Icon {...props}>
+      <path d="M10.6 2.6a2 2 0 0 1 2.8 0l8 8a2 2 0 0 1 0 2.8l-8 8a2 2 0 0 1-2.8 0l-8-8a2 2 0 0 1 0-2.8Z" />
+      <path d="M9 15v-3a2 2 0 0 1 2-2h5" />
+      <path d="m14 7.5 2.5 2.5-2.5 2.5" />
+    </Icon>
+  );
+}
+
+export function ThumbsUpIcon(props) {
+  return (
+    <Icon {...props}>
+      <path d="M7 10v11" />
+      <path d="M15 5.9 14 10h5.8a2 2 0 0 1 2 2.3l-1.4 7A2 2 0 0 1 18.5 21H7a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h2.8a2 2 0 0 0 1.8-1.1L15 2a3.1 3.1 0 0 1 0 3.9Z" />
+    </Icon>
+  );
+}
+
+export function ThumbsDownIcon(props) {
+  return (
+    <Icon {...props}>
+      <path d="M17 14V3" />
+      <path d="M9 18.1 10 14H4.2a2 2 0 0 1-2-2.3l1.4-7A2 2 0 0 1 5.5 3H17a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-2.8a2 2 0 0 0-1.8 1.1L9 22a3.1 3.1 0 0 1 0-3.9Z" />
+    </Icon>
+  );
+}
+
+export function DownloadIcon(props) {
+  return (
+    <Icon {...props}>
+      <path d="M12 3v12m0 0-4-4m4 4 4-4M5 21h14" />
+    </Icon>
+  );
+}

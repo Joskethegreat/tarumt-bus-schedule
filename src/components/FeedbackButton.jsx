@@ -1,16 +1,16 @@
 import { useState, useEffect, useRef } from "react";
 import { useLanguage } from "../context/LanguageContext";
 import { ChatIcon } from "./Icons";
+import { sendFeedback } from "../utils/feedback";
 import "../styles/Feedback.css";
 import "../styles/glass.css";
 
 const MAX_CHARS = 500;
-// Free Web3Forms access key (public by design); delivers each submission to your inbox.
-const ACCESS_KEY = import.meta.env.VITE_WEB3FORMS_KEY;
 
-// Labeled pill above the footer that opens a rating popover.
-// The popover grows out of the button, and suggestion chips change with the rating.
-export default function FeedbackButton() {
+// Labeled pill above the footer that opens a feedback popover.
+// The rating is optional (a comment alone is enough), suggestion chips change
+// with the rating, and `context` (what the student was viewing) is attached.
+export default function FeedbackButton({ context = {} }) {
   const { t } = useLanguage();
   const [open, setOpen] = useState(false);
   const [rating, setRating] = useState(0);
@@ -20,6 +20,23 @@ export default function FeedbackButton() {
   const [sending, setSending] = useState(false);
   const [failed, setFailed] = useState(false);
   const rootRef = useRef(null);
+  const toggleRef = useRef(null);
+  const panelRef = useRef(null);
+
+  // Focus moves into the panel when it opens and back to the button when it
+  // closes (unless the student already moved on to something else).
+  useEffect(() => {
+    if (!open) return;
+    panelRef.current?.querySelector("button, textarea")?.focus();
+    const root = rootRef.current;
+    const toggle = toggleRef.current;
+    return () => {
+      const active = document.activeElement;
+      if (!active || active === document.body || root?.contains(active)) {
+        toggle?.focus({ preventScroll: true });
+      }
+    };
+  }, [open]);
 
   useEffect(() => {
     if (!open) return;
@@ -53,22 +70,18 @@ export default function FeedbackButton() {
 
   async function submit(e) {
     e.preventDefault();
-    if (!rating || sending) return;
+    if (!canSend) return;
     setSending(true);
     setFailed(false);
     try {
-      const res = await fetch("https://api.web3forms.com/submit", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Accept: "application/json" },
-        body: JSON.stringify({
-          access_key: ACCESS_KEY,
-          subject: `TARUMT Bus Schedule feedback: ${rating}/5`,
-          rating: `${rating}/5`,
+      await sendFeedback(
+        rating ? `TARUMT Bus Schedule feedback: ${rating}/5` : "TARUMT Bus Schedule feedback",
+        {
+          rating: rating ? `${rating}/5` : "(not rated)",
           message: text || "(no comment)",
-        }),
-      });
-      const data = await res.json();
-      if (!data.success) throw new Error(data.message);
+          ...context,
+        }
+      );
       setSent(true);
       setTimeout(() => {
         setOpen(false);
@@ -84,12 +97,14 @@ export default function FeedbackButton() {
   }
 
   const shown = hover || rating;
+  const canSend = (rating > 0 || text.trim().length > 0) && !sending;
 
   return (
     <div className="feedback" ref={rootRef}>
       <button
         type="button"
-        className="pill-btn feedback-toggle glass"
+        ref={toggleRef}
+        className="pill-btn feedback-toggle"
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
       >
@@ -98,7 +113,7 @@ export default function FeedbackButton() {
       </button>
 
       {open && (
-        <form className="feedback-panel glass" onSubmit={submit} role="dialog" aria-label={t("feedbackTitle")}>
+        <form className="feedback-panel glass" ref={panelRef} onSubmit={submit} role="dialog" aria-label={t("feedbackTitle")}>
           {sent ? (
             <p className="feedback-thanks">{t("feedbackThanks")}</p>
           ) : (
@@ -148,7 +163,7 @@ export default function FeedbackButton() {
               </div>
 
               {failed && <p className="feedback-error">{t("feedbackError")}</p>}
-              <button type="submit" className="feedback-send" disabled={!rating || sending}>
+              <button type="submit" className="feedback-send" disabled={!canSend}>
                 {sending ? t("feedbackSending") : t("feedbackSend")}
               </button>
             </>

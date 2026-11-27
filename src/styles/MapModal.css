@@ -167,31 +167,63 @@
   font-size: 1rem;
 }
 
-/* The popup's main action: a real button-sized target */
-.popup-content .gmaps-directions-link {
+/* The popup's main action: Directions (Android opens its own app prompt;
+   elsewhere it turns into an "Open with" choice of Google Maps or Waze). */
+.popup-content {
+  min-width: 190px;
+}
+
+.popup-content .nav-btn {
+  width: 100%;
+  border: none;
+  font-family: inherit;
+  cursor: pointer;
   white-space: nowrap;
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
   min-height: 44px;
-  padding: 0 16px;
+  padding: 0 14px;
   border-radius: 22px;
   background: var(--chip-bg);
   font-size: 1rem;
   font-weight: 600;
   color: var(--chip-text);
   text-decoration: none;
+  transition: transform 100ms ease-out;
 }
 
-.popup-content .gmaps-directions-link:active {
+.popup-content .nav-btn:active {
   background: var(--chip-bg-press);
+  transform: scale(0.96);
 }
 
-.gmaps-icon {
-  width: 18px;
-  height: 18px;
-  flex-shrink: 0;
+.nav-chooser {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  animation: nav-chooser-in 150ms ease-out;
+}
+
+.popup-content .nav-chooser-title {
+  margin: 0;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+
+@keyframes nav-chooser-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav-chooser {
+    animation: none;
+  }
 }
 
 .numbered-marker {

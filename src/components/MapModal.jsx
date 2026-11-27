@@ -4,8 +4,43 @@ import L from "leaflet";
 import { createPortal } from "react-dom";
 import { locations } from "../data/locations";
 import "../styles/MapModal.css";
-import googleMapsIcon from "../assets/google-maps-icon.png";
+import { DirectionsIcon } from "./Icons";
 import { useLanguage } from "../context/LanguageContext";
+import { legKey } from "../utils/routeLegs";
+
+const IS_ANDROID = typeof navigator !== "undefined" && /Android/i.test(navigator.userAgent);
+
+// Road-following paths, generated once by scripts/build-route-shapes.mjs.
+// Loaded only when the map first opens so the main page stays light.
+let shapesPromise = null;
+function loadShapes() {
+  shapesPromise ??= import("../data/routeShapes.json")
+    .then((m) => m.default)
+    .catch(() => ({}));
+  return shapesPromise;
+}
+
+// Point halfway along a path (by distance) and the direction of travel there,
+// for the arrow marker on each leg.
+function midpointWithBearing(path) {
+  const segLen = (a, b) => Math.hypot(b[0] - a[0], (b[1] - a[1]) * Math.cos((a[0] * Math.PI) / 180));
+  const lengths = path.slice(1).map((p, i) => segLen(path[i], p));
+  const total = lengths.reduce((s, l) => s + l, 0);
+  if (!total) return null;
+  let remaining = total / 2;
+  for (let i = 0; i < lengths.length; i++) {
+    if (remaining <= lengths[i] || i === lengths.length - 1) {
+      const f = lengths[i] ? Math.min(remaining / lengths[i], 1) : 0;
+      const [a, b] = [path[i], path[i + 1]];
+      return {
+        point: [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f],
+        angle: bearing(a, b),
+      };
+    }
+    remaining -= lengths[i];
+  }
+  return null;
+}
 
 function numberedIcon(label) {
   const fontSize = label.length > 3 ? "0.6rem" : "0.75rem";
@@ -54,13 +89,18 @@ function ResizeWatcher() {
 
 const FOCUSABLE = 'button, a[href], [tabindex]:not([tabindex="-1"])';
 
-export default function MapModal({ isOpen, onClose, note, subtitle }) {
+// focusStep: optional 1-based stop number (position in `note`) to zoom to and
+// open as soon as the map is ready.
+export default function MapModal({ isOpen, onClose, note, subtitle, focusStep = null }) {
   const { t } = useLanguage();
   const [routeCoordinates, setRouteCoordinates] = useState([]);
   const [routeStops, setRouteStops] = useState([]);
   const [map, setMap] = useState(null);
   // Which pin's popup is open, keyed by that pin's first step number.
   const [selectedKey, setSelectedKey] = useState(null);
+  const [shapes, setShapes] = useState(null);
+  // Which stop popup is showing the "Open with" choice (iPhone / desktop).
+  const [chooserKey, setChooserKey] = useState(null);
 
   const dialogRef = useRef(null);
   const closeBtnRef = useRef(null);
@@ -105,6 +145,10 @@ export default function MapModal({ isOpen, onClose, note, subtitle }) {
     setRouteStops(validStops);
   }, [isOpen, note]);
 
+  useEffect(() => {
+    if (isOpen && !shapes) loadShapes().then(setShapes);
+  }, [isOpen, shapes]);
+
   // Dialog behaviour: move focus in, give it back on close, Escape closes
   // (first the open stop popup, then the whole dialog).
   useEffect(() => {
@@ -129,6 +173,37 @@ export default function MapModal({ isOpen, onClose, note, subtitle }) {
     if (selectedKey === null) return;
     rowRefs.current[selectedKey]?.scrollIntoView({ block: "nearest", behavior: "smooth" });
   }, [selectedKey]);
+
+  // The popup's content changes size when the choice opens: re-centre it,
+  // and move keyboard focus onto the first option.
+  useEffect(() => {
+    if (chooserKey === null) return;
+    const popup = markerRefs.current[chooserKey]?.getPopup();
+    popup?.update();
+    popup?.getElement()?.querySelector(".nav-chooser a")?.focus();
+  }, [chooserKey]);
+
+  // Opened from a stop in the timeline: once the map and its pins exist,
+  // jump to that stop. Pins mount a frame or two after the map, so retry briefly.
+  useEffect(() => {
+    if (!isOpen || !map || focusStep === null) return;
+    const stop = routeStops.find((s) => s.step === focusStep);
+    if (!stop) return;
+    let frame;
+    let tries = 0;
+    const attempt = () => {
+      const marker = markerRefs.current[stop.key];
+      if (marker) {
+        map.invalidateSize();
+        map.setView([stop.coords.lat, stop.coords.lng], Math.max(map.getZoom(), 15));
+        marker.openPopup();
+      } else if (tries++ < 30) {
+        frame = requestAnimationFrame(attempt);
+      }
+    };
+    attempt();
+    return () => cancelAnimationFrame(frame);
+  }, [isOpen, map, routeStops, focusStep]);
 
   if (!isOpen) return null;
 
@@ -156,6 +231,18 @@ export default function MapModal({ isOpen, onClose, note, subtitle }) {
     map.setView([stop.coords.lat, stop.coords.lng], Math.max(map.getZoom(), 15));
     marker.openPopup();
   }
+
+  // Each leg follows the saved road path, or a straight line if there isn't one.
+  const legs = routeStops.slice(0, -1).map((from, i) => {
+    const to = routeStops[i + 1];
+    return (
+      shapes?.[legKey(from.coords, to.coords)] ?? [
+        [from.coords.lat, from.coords.lng],
+        [to.coords.lat, to.coords.lng],
+      ]
+    );
+  });
+  const roadPath = legs.flat();
 
   const center =
     routeCoordinates.length > 0
@@ -209,20 +296,16 @@ export default function MapModal({ isOpen, onClose, note, subtitle }) {
                 attribution='&copy; OpenStreetMap contributors'
               />
               <ResizeWatcher />
-              <Polyline positions={routeCoordinates} color="blue" weight={3} />
+              <Polyline positions={roadPath} color="blue" weight={3} />
 
-              {routeCoordinates.slice(0, -1).map((start, idx) => {
-                const end = routeCoordinates[idx + 1];
-                const mid = [
-                  (start[0] + end[0]) / 2,
-                  (start[1] + end[1]) / 2,
-                ];
-                const angle = bearing(start, end);
+              {legs.map((path, idx) => {
+                const mid = midpointWithBearing(path);
+                if (!mid) return null;
                 return (
                   <Marker
                     key={`arrow-${idx}`}
-                    position={mid}
-                    icon={arrowIcon(angle)}
+                    position={mid.point}
+                    icon={arrowIcon(mid.angle)}
                     interactive={false}
                   />
                 );
@@ -249,8 +332,10 @@ export default function MapModal({ isOpen, onClose, note, subtitle }) {
                     }}
                     eventHandlers={{
                       popupopen: () => setSelectedKey(stop.key),
-                      popupclose: () =>
-                        setSelectedKey((k) => (k === stop.key ? null : k)),
+                      popupclose: () => {
+                        setSelectedKey((k) => (k === stop.key ? null : k));
+                        setChooserKey((k) => (k === stop.key ? null : k));
+                      },
                     }}
                   >
                     {/* No built-in X (24px, hard to hit): tap the map, press Esc or tap another stop to dismiss. */}
@@ -258,15 +343,46 @@ export default function MapModal({ isOpen, onClose, note, subtitle }) {
                       <div className="popup-content">
                         <strong>{t("stopLabel")} {steps}</strong>
                         <p>{stop.name}</p>
-                        <a
-                          className="gmaps-directions-link"
-                          href={`https://www.google.com/maps/dir/?api=1&destination=${stop.coords.lat},${stop.coords.lng}`}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                        >
-                          <img src={googleMapsIcon} alt="" className="gmaps-icon" />
-                          {t("viewDirection")}
-                        </a>
+                        {IS_ANDROID ? (
+                          // Android shows its own "Open with" prompt (Maps, Waze, ...) for geo: links.
+                          <a
+                            className="nav-btn"
+                            href={`geo:${stop.coords.lat},${stop.coords.lng}?q=${stop.coords.lat},${stop.coords.lng}(${encodeURIComponent(stop.name)})`}
+                          >
+                            <DirectionsIcon />
+                            {t("directions")}
+                          </a>
+                        ) : chooserKey === stop.key ? (
+                          // iPhone / desktop have no system prompt, so ask here.
+                          <div className="nav-chooser" role="group" aria-label={t("openWith")}>
+                            <p className="nav-chooser-title">{t("openWith")}</p>
+                            <a
+                              className="nav-btn"
+                              href={`https://www.google.com/maps/dir/?api=1&destination=${stop.coords.lat},${stop.coords.lng}`}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                            >
+                              Google Maps
+                            </a>
+                            <a
+                              className="nav-btn"
+                              href={`https://waze.com/ul?ll=${stop.coords.lat},${stop.coords.lng}&navigate=yes`}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                            >
+                              Waze
+                            </a>
+                          </div>
+                        ) : (
+                          <button
+                            type="button"
+                            className="nav-btn"
+                            onClick={() => setChooserKey(stop.key)}
+                          >
+                            <DirectionsIcon />
+                            {t("directions")}
+                          </button>
+                        )}
                       </div>
                     </Popup>
                   </Marker>

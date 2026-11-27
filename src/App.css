@@ -56,12 +56,13 @@ body {
 }
 
 /* Feedback and coffee: labeled pills above the footer */
+/* Feedback pill, with the coffee link quietly underneath */
 .support-row {
   position: relative;
   display: flex;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 8px;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
   margin-top: 32px;
 }
 
@@ -74,17 +75,30 @@ body {
   min-height: 44px;
   padding: 0 14px;
   border-radius: 22px;
-  border: none;
+  border: 1px solid var(--hairline);
+  background: var(--surface);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
   font: inherit;
   font-size: 0.9rem;
   font-weight: 600;
   color: var(--t1);
   cursor: pointer;
-  transition: transform 100ms ease-out;
+  transition: transform 100ms ease-out, background-color 150ms ease;
+}
+
+@media (hover: hover) {
+  .pill-btn:hover {
+    background: var(--surface-2);
+  }
 }
 
 .pill-btn:active {
   transform: scale(0.96);
+}
+
+.pill-btn:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
 }
 
 .language-toggle {
@@ -212,6 +226,19 @@ label {
   color: var(--t1);
 }
 
+/* Semester type: picked from today's date, shown as plain text */
+.field-heading {
+  margin: 0 0 4px;
+  font-weight: 600;
+  color: var(--t1);
+}
+
+.period-text {
+  margin: 0;
+  font-size: 0.95rem;
+  color: var(--t3);
+}
+
 select {
   width: 100%;
   padding: 16px;
@@ -219,20 +246,28 @@ select {
   border-radius: 16px;
   border: 1px solid rgba(255, 255, 255, 0.3);
   background: var(--field-bg);
+  /* Chevron so it reads as a dropdown (appearance: none removes the native one) */
+  background-image: var(--select-chevron);
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  background-size: 14px 14px;
+  padding-right: 32px;
+  text-overflow: ellipsis; /* long period names on narrow phones */
+  white-space: nowrap;
+  overflow: hidden;
   appearance: none;
-  font-style: italic;
   color: var(--field-text);
   transition: all 0.3s ease;
   box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
 }
 
 select:hover {
-  background: var(--field-bg);
+  background-color: var(--field-bg);
   border-color: rgba(255, 255, 255, 0.4);
 }
 
 select:focus {
-  background: var(--field-bg);
+  background-color: var(--field-bg);
   border-color: rgba(255, 255, 255, 0.5);
   outline: none;
 }
@@ -268,6 +303,7 @@ select:focus {
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
   cursor: pointer;
+  font: inherit;
   font-size: 0.9rem;
   color: var(--tab-text);
 }
@@ -287,18 +323,16 @@ select:focus {
   border: 1px solid var(--list-border);
   border-radius: 16px;
   padding: 16px;
-  max-height: 300px;
-  overflow-y: auto;
 }
 
-.time-list li {
+.time-list > li {
   padding: 10px 0;
   text-align: center;
   border-bottom: 1px solid var(--divider);
   color: var(--t2);
 }
 
-.time-list li:last-child {
+.time-list > li:last-child {
   border-bottom: none;
 }
 
@@ -469,4 +503,225 @@ select option[value=""] {
 
 .footer-links a:active {
   opacity: 0.5;
+}
+
+/* Placeholder state ("Select a Route"): muted italic; chosen values stay upright */
+select:has(option[value=""]:checked) {
+  font-style: italic;
+  color: var(--t3);
+  -webkit-text-fill-color: var(--t3);
+}
+
+/* Today's timetable: buses that already left fade, the next one stands out */
+.time-list > li.departed {
+  opacity: 0.4;
+}
+
+.time-list > li.next {
+  margin: 0 -8px;
+  padding: 10px 8px;
+  border-bottom-color: transparent;
+  border-radius: 10px;
+  background: var(--chip-bg);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.next-badge {
+  margin-left: 8px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--chip-text);
+}
+
+/* Route stops as a vertical timeline */
+.time-list > li.route-row {
+  text-align: left;
+}
+
+.route-stops {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.route-stops li {
+  --dot-y: calc(4px + 0.675em); /* centre of the first text line */
+  position: relative;
+  padding-left: 24px;
+  font-size: 0.85rem;
+  line-height: 1.35;
+  color: var(--t2);
+}
+
+/* Each stop opens the route map focused on it. The button spans the dot too. */
+.route-stop-btn {
+  display: block;
+  width: calc(100% + 24px);
+  margin-left: -24px;
+  padding: 4px 0 4px 24px;
+  border: none;
+  border-radius: 8px;
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: color 150ms ease, background-color 150ms ease;
+}
+
+.route-stop-btn:hover {
+  color: var(--link);
+}
+
+.route-stop-btn:active {
+  background: var(--chip-bg);
+}
+
+.route-stop-btn:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 1px;
+}
+
+/* Connector line between dots */
+.route-stops li::after {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  left: 7.5px;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--chip-bg-press);
+}
+
+.route-stops li:first-child::after {
+  top: var(--dot-y);
+}
+
+.route-stops li:last-child::after {
+  bottom: auto;
+  height: var(--dot-y);
+}
+
+.route-stops li:only-child::after {
+  display: none;
+}
+
+/* Stop dot: hollow in between, filled at the start and end */
+.route-stops li::before {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  z-index: 1;
+  left: 4px;
+  top: calc(var(--dot-y) - 4.5px);
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  border: 2px solid var(--blue);
+  background: var(--field-bg);
+}
+
+.route-stops li:first-child::before,
+.route-stops li:last-child::before {
+  background: var(--blue);
+}
+
+/* "Was this schedule correct?" under the timetable */
+.schedule-check {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  margin: 12px 0 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--divider);
+  font-size: 0.9rem;
+  color: var(--t2);
+}
+
+.schedule-check > span {
+  margin-right: 4px;
+}
+
+.schedule-check-done {
+  min-height: 56px; /* same height as the question, so nothing jumps */
+  color: var(--t1);
+  font-weight: 600;
+}
+
+.check-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: none;
+  color: var(--icon);
+  cursor: pointer;
+  transition: transform 100ms ease-out, background-color 150ms ease, color 150ms ease;
+}
+
+@media (hover: hover) {
+  .check-btn:hover {
+    background: var(--chip-bg);
+    color: var(--chip-text);
+  }
+}
+
+.check-btn:active {
+  transform: scale(0.9);
+}
+
+.check-btn:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 1px;
+}
+
+.schedule-check-form {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--divider);
+  animation: check-form-in 180ms ease-out;
+}
+
+@keyframes check-form-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+.schedule-check-form .feedback-text {
+  margin-bottom: 10px;
+}
+
+.schedule-check-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.schedule-check-actions .feedback-send {
+  flex: 1;
+}
+
+.schedule-check-cancel {
+  padding: 12px 16px;
+  border: none;
+  border-radius: 14px;
+  background: var(--chip-bg);
+  color: var(--chip-text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .schedule-check-form {
+    animation: none;
+  }
 }

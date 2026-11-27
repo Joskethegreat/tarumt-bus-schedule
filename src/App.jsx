@@ -13,23 +13,49 @@ import CoffeeButton from "./components/CoffeeButton";
 import ThemeToggle from "./components/ThemeToggle";
 import Disclaimer from "./components/Disclaimer";
 import { getVisitCount } from "./utils/visitCount";
+import { pickPeriod } from "./utils/today";
+import { describeView } from "./utils/feedback";
 import { useLanguage } from "./context/LanguageContext";
 import "./App.css";
 import logo from "./assets/bus-logo.png";
 import logoDark from "./assets/bus-logo-dark.png";
 
+const ROUTE_KEY = "tarumt-bus-last-route";
+const DIRECTION_KEY = "tarumt-bus-last-direction";
+
+// Last route / direction the student picked, if it's still a valid choice.
+function readSaved(key, validValues) {
+  try {
+    const saved = localStorage.getItem(key);
+    return validValues.includes(saved) ? saved : "";
+  } catch {
+    return "";
+  }
+}
+
 function App() {
   const { t } = useLanguage();
 
-  // These hold the student's current selections.
-  const [routeId, setRouteId] = useState("");
-  const [direction, setDirection] = useState("");
-  const [periodId, setPeriodId] = useState("");
+  // These hold the student's current selections. Route and direction come
+  // back from the last visit; the period is picked from today's date.
+  const [routeId, setRouteId] = useState(() => readSaved(ROUTE_KEY, routes.map((r) => r.id)));
+  const [direction, setDirection] = useState(() => readSaved(DIRECTION_KEY, ["toCampus", "fromCampus"]));
+  // The period is chosen from today's date; there is no picker.
+  const [periodId] = useState(() => pickPeriod(periods)?.id ?? "");
   const [visits, setVisits] = useState(null);
 
   useEffect(() => {
     getVisitCount().then(setVisits);
   }, []);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(ROUTE_KEY, routeId);
+      localStorage.setItem(DIRECTION_KEY, direction);
+    } catch {
+      // storage unavailable: choices just aren't remembered
+    }
+  }, [routeId, direction]);
 
   // Look up the full objects for whichever ids are selected,
   // so ScheduleResults can display labels without re-searching.
@@ -68,7 +94,7 @@ function App() {
 
       <RouteSelect routes={routes} value={routeId} onChange={setRouteId} />
       <DirectionSelect value={direction} onChange={setDirection} />
-      <PeriodSelect periods={periods} value={periodId} onChange={setPeriodId} />
+      <PeriodSelect period={periodMeta} />
 
       {showResults && (
         <ScheduleResults
@@ -83,7 +109,7 @@ function App() {
       {showResults && <ShareButtons visits={visits} />}
 
       <div className="support-row">
-        <FeedbackButton />
+        <FeedbackButton context={describeView({ routeMeta, direction, periodMeta })} />
         <CoffeeButton />
       </div>
 
