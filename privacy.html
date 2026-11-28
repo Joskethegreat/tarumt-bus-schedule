@@ -7,11 +7,14 @@
     <meta name="description" content="Privacy policy for the unofficial TARUMT Bus Schedule website." />
     <link rel="icon" type="image/svg+xml" href="favicon.svg" />
     <script>
-      // Match the app's saved light/dark choice before first paint (default light).
+      // Match the app before first paint: saved light/dark choice, else the system setting.
       (function () {
         var t = null;
         try { t = localStorage.getItem("tarumt-bus-theme"); } catch (e) {}
-        document.documentElement.setAttribute("data-theme", t === "dark" ? "dark" : "light");
+        if (t !== "dark" && t !== "light") {
+          t = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        }
+        document.documentElement.setAttribute("data-theme", t);
       })();
     </script>
     <link rel="stylesheet" href="legal.css" />
@@ -31,18 +34,19 @@
     <main>
       <article data-lang="en">
         <h1>Privacy Policy</h1>
-        <p class="updated">Last updated: 24 October 2026</p>
+        <p class="updated">Last updated: 28 November 2026</p>
         <p class="summary"><strong>The short version</strong>No accounts, no ads, no tracking cookies. The site only collects what you choose to send as feedback, plus an anonymous visit count.</p>
         <section>
           <h2>1. What is collected</h2>
           <ul>
-            <li><strong>Feedback you send.</strong> Your star rating and any message you type are emailed to the developer through Web3Forms. Please don’t include personal details such as your phone number or student ID.</li>
+            <li><strong>Feedback you send.</strong> Your star rating or problem report, any message you type, and what you were looking at (the route or stops, schedule period and day) are emailed to the developer through Web3Forms. Please don’t include personal details such as your phone number or student ID.</li>
+            <li><strong>“Schedule was correct” taps.</strong> Tapping “Yes, it was correct” adds one to an anonymous counter. Nothing else is sent.</li>
             <li><strong>A visit count.</strong> Each time you open the site, a counter goes up by one (once per browser session). It does not record who you are.</li>
           </ul>
         </section>
         <section>
           <h2>2. What stays on your device</h2>
-          <p>Your language, your light or dark mode choice, and whether you have read the disclaimer are saved in your browser. They never leave your device, and clearing the site’s data removes them.</p>
+          <p>Your language, your light or dark mode choice, whether you have read the disclaimer, and your last search (search by route or stop, the route and stops) are saved in your browser, so the site opens where you left off. They never leave your device, and clearing the site’s data removes them.</p>
           <p>PDF schedules are created on your own device. Nothing is uploaded.</p>
         </section>
         <section>
@@ -56,6 +60,7 @@
             <li><a href="https://osmfoundation.org/wiki/Privacy_Policy" target="_blank" rel="noopener noreferrer">OpenStreetMap</a>: provides map images, only when you open a route map.</li>
           </ul>
           <p>Each service follows its own privacy policy, and some are based outside Malaysia.</p>
+          <p>Stop photos are stored on this site itself, so loading them does not contact Google. If you tap “Directions”, Google Maps or Waze opens with the stop’s location. This site never sends your own location.</p>
         </section>
         <section>
           <h2>4. What is not collected</h2>
@@ -69,11 +74,11 @@
         </section>
         <section>
           <h2>5. Why</h2>
-          <p>Feedback is used to fix mistakes and improve the site. The visit count shows roughly how many students use it.</p>
+          <p>Feedback is used to fix mistakes and improve the site. Knowing which route or stop you were viewing helps find the mistake. The counters show roughly how many students use the site and how often the schedule is right.</p>
         </section>
         <section>
           <h2>6. How long it is kept</h2>
-          <p>Feedback emails are kept only as long as needed to act on them, then deleted. The visit count is a single number.</p>
+          <p>Feedback emails are kept only as long as needed to act on them, then deleted. The counters are just numbers.</p>
         </section>
         <section>
           <h2>7. Your choices</h2>
@@ -94,18 +99,19 @@
       </article>
       <article data-lang="ms" hidden>
         <h1>Dasar Privasi</h1>
-        <p class="updated">Kemas kini terakhir: 24 Oktober 2026</p>
+        <p class="updated">Kemas kini terakhir: 28 November 2026</p>
         <p class="summary"><strong>Ringkasnya</strong>Tiada akaun, tiada iklan, tiada kuki penjejakan. Laman ini hanya mengumpul apa yang anda pilih untuk hantar sebagai maklum balas, serta kiraan lawatan tanpa nama.</p>
         <section>
           <h2>1. Apa yang dikumpul</h2>
           <ul>
-            <li><strong>Maklum balas yang anda hantar.</strong> Penilaian bintang dan mesej yang anda taip dihantar melalui e-mel kepada pembangun menerusi Web3Forms. Tolong jangan masukkan butiran peribadi seperti nombor telefon atau ID pelajar.</li>
+            <li><strong>Maklum balas yang anda hantar.</strong> Penilaian bintang atau laporan masalah, mesej yang anda taip, dan apa yang sedang anda lihat (laluan atau perhentian, tempoh jadual dan hari) dihantar melalui e-mel kepada pembangun menerusi Web3Forms. Tolong jangan masukkan butiran peribadi seperti nombor telefon atau ID pelajar.</li>
+            <li><strong>Ketikan “jadual betul”.</strong> Mengetik “Ya, betul” menambah satu pada kiraan tanpa nama. Tiada apa-apa lagi dihantar.</li>
             <li><strong>Kiraan lawatan.</strong> Setiap kali anda membuka laman ini, kiraan bertambah satu (sekali bagi setiap sesi pelayar). Ia tidak merekod siapa anda.</li>
           </ul>
         </section>
         <section>
           <h2>2. Apa yang kekal dalam peranti anda</h2>
-          <p>Bahasa, pilihan mod cerah atau gelap, dan sama ada anda telah membaca penafian disimpan dalam pelayar anda. Ia tidak pernah meninggalkan peranti anda, dan membersihkan data laman akan memadamnya.</p>
+          <p>Bahasa, pilihan mod cerah atau gelap, sama ada anda telah membaca penafian, dan carian terakhir anda (cari ikut laluan atau perhentian, laluan dan perhentian) disimpan dalam pelayar anda, supaya laman dibuka di tempat anda berhenti. Ia tidak pernah meninggalkan peranti anda, dan membersihkan data laman akan memadamnya.</p>
           <p>Jadual PDF dihasilkan dalam peranti anda sendiri. Tiada apa yang dimuat naik.</p>
         </section>
         <section>
@@ -119,6 +125,7 @@
             <li><a href="https://osmfoundation.org/wiki/Privacy_Policy" target="_blank" rel="noopener noreferrer">OpenStreetMap</a>: menyediakan imej peta, hanya apabila anda membuka peta laluan.</li>
           </ul>
           <p>Setiap perkhidmatan mengikut dasar privasinya sendiri, dan sesetengahnya berpangkalan di luar Malaysia.</p>
+          <p>Foto perhentian disimpan dalam laman ini sendiri, jadi memuatkannya tidak menghubungi Google. Jika anda mengetik “Arah”, Google Maps atau Waze dibuka dengan lokasi perhentian tersebut. Laman ini tidak pernah menghantar lokasi anda sendiri.</p>
         </section>
         <section>
           <h2>4. Apa yang tidak dikumpul</h2>
@@ -132,11 +139,11 @@
         </section>
         <section>
           <h2>5. Mengapa</h2>
-          <p>Maklum balas digunakan untuk membetulkan kesilapan dan menambah baik laman ini. Kiraan lawatan menunjukkan anggaran bilangan pelajar yang menggunakannya.</p>
+          <p>Maklum balas digunakan untuk membetulkan kesilapan dan menambah baik laman ini. Mengetahui laluan atau perhentian yang anda lihat membantu mencari kesilapan. Kiraan menunjukkan anggaran bilangan pelajar yang menggunakan laman ini dan sekerap mana jadualnya betul.</p>
         </section>
         <section>
           <h2>6. Tempoh simpanan</h2>
-          <p>E-mel maklum balas disimpan selagi diperlukan untuk tindakan, kemudian dipadam. Kiraan lawatan hanyalah satu nombor.</p>
+          <p>E-mel maklum balas disimpan selagi diperlukan untuk tindakan, kemudian dipadam. Kiraan hanyalah nombor.</p>
         </section>
         <section>
           <h2>7. Pilihan anda</h2>
@@ -157,18 +164,19 @@
       </article>
       <article data-lang="zh" hidden>
         <h1>隐私政策</h1>
-        <p class="updated">最后更新：2026年10月24日</p>
+        <p class="updated">最后更新：2026年11月28日</p>
         <p class="summary"><strong>简要说明</strong>无需账号，没有广告，没有追踪 Cookie。本网站只收集您自愿发送的反馈，以及匿名的访问次数。</p>
         <section>
           <h2>1. 收集哪些信息</h2>
           <ul>
-            <li><strong>您发送的反馈。</strong>您的星级评分和输入的留言会通过 Web3Forms 以电子邮件发送给开发者。请不要填写电话号码或学号等个人资料。</li>
+            <li><strong>您发送的反馈。</strong>您的星级评分或问题报告、输入的留言，以及您当时查看的内容（路线或车站、时刻表时段和日期）会通过 Web3Forms 以电子邮件发送给开发者。请不要填写电话号码或学号等个人资料。</li>
+            <li><strong>“时刻表正确”点击。</strong>点击“是的，正确”只会让一个匿名计数器加一，不会发送其他任何内容。</li>
             <li><strong>访问次数。</strong>每次打开网站，计数器加一（每个浏览器会话一次），不会记录您的身份。</li>
           </ul>
         </section>
         <section>
           <h2>2. 只保存在您设备上的信息</h2>
-          <p>您的语言、浅色或深色模式选择，以及是否已阅读免责声明，会保存在您的浏览器中。这些信息不会离开您的设备，清除网站数据即可删除。</p>
+          <p>您的语言、浅色或深色模式选择、是否已阅读免责声明，以及您上次的查询（按路线或按车站查询、路线和车站）会保存在您的浏览器中，方便下次从上次的位置继续。这些信息不会离开您的设备，清除网站数据即可删除。</p>
           <p>PDF 时刻表在您自己的设备上生成，不会上传任何内容。</p>
         </section>
         <section>
@@ -182,6 +190,7 @@
             <li><a href="https://osmfoundation.org/wiki/Privacy_Policy" target="_blank" rel="noopener noreferrer">OpenStreetMap</a>：仅在您打开路线地图时提供地图图像。</li>
           </ul>
           <p>每项服务都遵循其自己的隐私政策，其中部分位于马来西亚境外。</p>
+          <p>车站照片存放在本网站上，加载时不会连接 Google。点击“导航”时，Google Maps 或 Waze 会打开并显示该车站的位置。本网站从不发送您自己的位置。</p>
         </section>
         <section>
           <h2>4. 不收集的信息</h2>
@@ -195,11 +204,11 @@
         </section>
         <section>
           <h2>5. 用途</h2>
-          <p>反馈用于修正错误和改进网站。访问次数用于大致了解有多少学生在使用。</p>
+          <p>反馈用于修正错误和改进网站。知道您当时查看的路线或车站，有助于找出错误。计数器用于大致了解有多少学生在使用本网站，以及时刻表的准确程度。</p>
         </section>
         <section>
           <h2>6. 保存期限</h2>
-          <p>反馈邮件只在需要处理时保留，处理后即删除。访问次数只是一个数字。</p>
+          <p>反馈邮件只在需要处理时保留，处理后即删除。计数器只是数字。</p>
         </section>
         <section>
           <h2>7. 您的选择</h2>
