@@ -55,52 +55,6 @@ body {
   transform: scale(0.92);
 }
 
-/* Feedback and coffee: labeled pills above the footer */
-/* Feedback pill, with the coffee link quietly underneath */
-.support-row {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-  margin-top: 32px;
-}
-
-.pill-btn {
-  position: relative;
-  isolation: isolate;
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  min-height: 44px;
-  padding: 0 14px;
-  border-radius: 22px;
-  border: 1px solid var(--hairline);
-  background: var(--surface);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
-  font: inherit;
-  font-size: 0.9rem;
-  font-weight: 600;
-  color: var(--t1);
-  cursor: pointer;
-  transition: transform 100ms ease-out, background-color 150ms ease;
-}
-
-@media (hover: hover) {
-  .pill-btn:hover {
-    background: var(--surface-2);
-  }
-}
-
-.pill-btn:active {
-  transform: scale(0.96);
-}
-
-.pill-btn:focus-visible {
-  outline: 2px solid var(--blue);
-  outline-offset: 2px;
-}
-
 .language-toggle {
   font-size: 0.85rem;
   font-weight: 700;
@@ -488,7 +442,28 @@ select option[value=""] {
   margin-top: 12px;
 }
 
-.footer-links a {
+/* Give feedback / Buy me a coffee are buttons (they open a panel) but look
+   like the other footer links. The row anchors their panels, which open upward. */
+.footer-links {
+  position: relative;
+}
+
+.footer-action {
+  padding: 0;
+  border: none;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+}
+
+.footer-action:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.footer-links a,
+.footer-action {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
@@ -501,7 +476,8 @@ select option[value=""] {
   transition: opacity 100ms ease-out;
 }
 
-.footer-links a:active {
+.footer-links a:active,
+.footer-action:active {
   opacity: 0.5;
 }
 

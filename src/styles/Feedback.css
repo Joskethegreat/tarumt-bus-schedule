@@ -1,4 +1,4 @@
-/* Panel opens upward from the pill row above the footer (.support-row is the anchor). */
+/* Panel opens upward from the footer links (.footer-links is the anchor). */
 .feedback-panel {
   position: absolute;
   bottom: calc(100% + 10px);

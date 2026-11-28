@@ -1,6 +1,5 @@
 import { useState, useEffect, useRef } from "react";
 import { useLanguage } from "../context/LanguageContext";
-import { ChatIcon } from "./Icons";
 import { sendFeedback } from "../utils/feedback";
 import "../styles/Feedback.css";
 import "../styles/glass.css";
@@ -104,11 +103,10 @@ export default function FeedbackButton({ context = {} }) {
       <button
         type="button"
         ref={toggleRef}
-        className="pill-btn feedback-toggle"
+        className="footer-action"
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
       >
-        <ChatIcon size={18} />
         {t("feedbackOpen")}
       </button>
 

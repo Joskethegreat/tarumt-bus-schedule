@@ -258,17 +258,6 @@ function App() {
 
       {showResults && <ShareButtons visits={visits} />}
 
-      <div className="support-row">
-        <FeedbackButton
-          context={describeView(
-            mode === "stop"
-              ? { stopMeta: fromMeta, toStopMeta: toMeta, periodMeta }
-              : { routeMeta, direction, periodMeta }
-          )}
-        />
-        <CoffeeButton />
-      </div>
-
       <footer className="app-footer">
         <p className="footer-text">
           {t("footerDesigned")}
@@ -277,6 +266,14 @@ function App() {
         <p className="footer-text"><i>{t("footerLastUpdated")} 1 Nov 2026</i></p>
 
         <nav className="footer-links" aria-label={t("footerInfo")}>
+          <FeedbackButton
+            context={describeView(
+              mode === "stop"
+                ? { stopMeta: fromMeta, toStopMeta: toMeta, periodMeta }
+                : { routeMeta, direction, periodMeta }
+            )}
+          />
+          <CoffeeButton />
           <a href={`${import.meta.env.BASE_URL}terms.html`}>{t("footerTerms")}</a>
           <a href={`${import.meta.env.BASE_URL}privacy.html`}>{t("footerPrivacy")}</a>
           <a href={`${import.meta.env.BASE_URL}credits.html`}>{t("footerCredits")}</a>

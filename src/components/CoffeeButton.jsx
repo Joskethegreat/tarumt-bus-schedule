@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { useLanguage } from "../context/LanguageContext";
 import qr from "../assets/coffee-qr.png";
-import { CoffeeIcon, DownloadIcon } from "./Icons";
+import { DownloadIcon } from "./Icons";
 import "../styles/Coffee.css";
 import "../styles/glass.css";
 
@@ -34,7 +34,7 @@ async function saveQr() {
   link.remove();
 }
 
-// "Buy me a coffee": a quiet text link that opens a panel with an
+// "Buy me a coffee": a footer link that opens a panel with an
 // open-amount DuitNow / TNG QR.
 export default function CoffeeButton() {
   const { t } = useLanguage();
@@ -76,11 +76,10 @@ export default function CoffeeButton() {
       <button
         type="button"
         ref={toggleRef}
-        className="coffee-link"
+        className="footer-action"
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
       >
-        <CoffeeIcon size={16} />
         {t("coffeeLabel")}
       </button>
 
