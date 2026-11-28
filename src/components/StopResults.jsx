@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import MapModal from "./MapModal";
+import EtaInfo from "./EtaInfo";
 import { useLanguage } from "../context/LanguageContext";
 import { tripsAtStop, hasDayGroup } from "../utils/stopIndex";
 import { findCurrentPeriod, todayDayGroup } from "../utils/today";
@@ -55,7 +56,7 @@ export default function StopResults({ periodId, stopMeta, periodMeta }) {
   // instead of "Starts here" on every row; otherwise warn that the times at
   // this stop are estimates.
   const allStartHere = trips.every((trip) => trip.position === 1);
-  const hint = allStartHere ? t("stopHintStartsHere") : t("stopHintEta");
+  const hint = allStartHere ? <p className="stop-hint">{t("stopHintStartsHere")}</p> : <EtaInfo />;
 
   // When every bus here goes the same way, or is on the same route(s), say
   // that once under the heading instead of on every row.
@@ -87,7 +88,7 @@ export default function StopResults({ periodId, stopMeta, periodMeta }) {
       {trips.length > 0 && (sharedDirection || sharedRoutes) && (
         <Chips direction={sharedDirection} routes={sharedRoutes} className="stop-shared-routes" />
       )}
-      {hint && trips.length > 0 && <p className="stop-hint">{hint}</p>}
+      {trips.length > 0 && hint}
 
       {trips.length === 0 ? (
         <p className="no-data">{t("stopNoTrips")}</p>
