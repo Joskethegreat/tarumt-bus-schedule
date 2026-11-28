@@ -2,15 +2,16 @@ import { useState, useEffect } from "react";
 import MapModal from "./MapModal";
 import EtaInfo from "./EtaInfo";
 import { useLanguage } from "../context/LanguageContext";
-import { tripsAtStop, hasDayGroup } from "../utils/stopIndex";
+import { tripsBetween, hasDayGroup } from "../utils/stopIndex";
 import { findCurrentPeriod, todayDayGroup } from "../utils/today";
 
-// Every bus that passes one stop, from all routes and both directions,
-// earliest first, with the same Mon-Thu / Friday / Saturday tabs and "next
-// bus" countdown as the route timetable. Tapping a trip opens the route map
-// zoomed to this stop.
+// The buses for a pick-up stop, a drop-off stop, or both, earliest first,
+// with the same Mon-Thu / Friday / Saturday tabs and "next bus" countdown as
+// the route timetable. With only one stop: every bus there, from all routes
+// and both directions. With both: only buses that go from one to the other,
+// with pick-up and drop-off times. Tapping a trip opens the route map.
 
-export default function StopResults({ periodId, stopMeta, periodMeta }) {
+export default function StopResults({ periodId, fromMeta, toMeta, periodMeta }) {
   const { t } = useLanguage();
   // Open on today's tab when there's a timetable for it.
   const [dayGroup, setDayGroup] = useState(() => {
@@ -27,7 +28,8 @@ export default function StopResults({ periodId, stopMeta, periodMeta }) {
     return () => clearInterval(id);
   }, []);
 
-  const trips = tripsAtStop({ periodId, dayGroup, stopId: stopMeta.id });
+  const trips = tripsBetween({ periodId, dayGroup, fromId: fromMeta?.id, toId: toMeta?.id });
+  const isPair = Boolean(fromMeta && toMeta);
 
   const availableDayGroups = ["monThu"];
   if (periodMeta?.hasFriday) availableDayGroups.push("friday");
@@ -48,14 +50,19 @@ export default function StopResults({ periodId, stopMeta, periodMeta }) {
   }
 
   function detail(trip) {
-    if (trip.position === 1) return t("stopStartsHere");
-    return t("stopLeavesAt").replace("{start}", trip.startLabel).replace("{time}", trip.departTime);
+    const where =
+      trip.position === 1
+        ? t("stopStartsHere")
+        : t("stopLeavesAt").replace("{start}", trip.startLabel).replace("{time}", trip.departTime);
+    if (!isPair || trip.rideMinutes === null) return where;
+    return `${t("rideMinutes").replace("{m}", trip.rideMinutes)} · ${where}`;
   }
 
   // Explain what the times mean. When every bus starts here, say so once
   // instead of "Starts here" on every row; otherwise warn that the times at
   // this stop are estimates.
-  const allStartHere = trips.every((trip) => trip.position === 1);
+  // A drop-off time is always an estimate.
+  const allStartHere = !toMeta && trips.every((trip) => trip.position === 1);
   const hint = allStartHere ? <p className="stop-hint">{t("stopHintStartsHere")}</p> : <EtaInfo />;
 
   // When every bus here goes the same way, or is on the same route(s), leave
@@ -65,7 +72,11 @@ export default function StopResults({ periodId, stopMeta, periodMeta }) {
   const routeSets = new Set(trips.map((trip) => trip.routes.map((r) => r.id).join("+")));
   const sharedRoutes = routeSets.size === 1 ? trips[0].routes : null;
 
-  const heading = t("stopHeading").replace("{stop}", stopMeta.label);
+  const heading = isPair
+    ? t("stopHeadingPair").replace("{from}", fromMeta.label).replace("{to}", toMeta.label)
+    : fromMeta
+      ? t("stopHeading").replace("{stop}", fromMeta.label)
+      : t("stopHeadingTo").replace("{stop}", toMeta.label);
 
   return (
     <div className="results">
@@ -91,7 +102,7 @@ export default function StopResults({ periodId, stopMeta, periodMeta }) {
       {trips.length > 0 && hint}
 
       {trips.length === 0 ? (
-        <p className="no-data">{t("stopNoTrips")}</p>
+        <p className="no-data">{t(isPair ? "noDirectBus" : "stopNoTrips")}</p>
       ) : (
         <ul className="time-list stop-trips">
           {trips.map((trip, index) => {
@@ -107,7 +118,16 @@ export default function StopResults({ periodId, stopMeta, periodMeta }) {
                   }}>
                   <span className="stop-trip-top">
                     <span className="stop-trip-time">{trip.time}</span>
-                    {trip.estimated && <span className="eta-tag">{t("estShort")}</span>}
+                    {/* With a drop-off stop: "7:35 AM → 7:54 AM", one "est." for the pair */}
+                    {trip.dropOffTime && (
+                      <>
+                        <span className="ride-arrow" aria-hidden="true">
+                          →
+                        </span>
+                        <span className="stop-trip-time">{trip.dropOffTime}</span>
+                      </>
+                    )}
+                    {(trip.estimated || trip.dropOffTime) && <span className="eta-tag">{t("estShort")}</span>}
                     {trip.tag && <span className="note"> ({trip.tag})</span>}
                     {isNext && <span className="next-badge">{countdown(trip.minutes)}</span>}
                   </span>

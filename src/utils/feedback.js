@@ -22,11 +22,12 @@ export function countScheduleConfirmed() {
 }
 
 // What the student was looking at, in English for the email.
-export function describeView({ routeMeta, stopMeta, direction, periodMeta, dayGroup }) {
+export function describeView({ routeMeta, stopMeta, toStopMeta, direction, periodMeta, dayGroup }) {
   const days = { monThu: "Mon–Thu", friday: "Friday", saturday: "Saturday" };
   const fields = {};
   if (routeMeta) fields.route = routeMeta.label;
   if (stopMeta) fields.stop = stopMeta.label;
+  if (toStopMeta) fields.to = toStopMeta.label;
   if (direction) fields.direction = direction === "toCampus" ? "To Campus" : "From Campus";
   if (periodMeta) fields.period = periodMeta.label;
   if (dayGroup) fields.day = days[dayGroup];

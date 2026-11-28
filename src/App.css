@@ -847,6 +847,12 @@ select:has(option[value=""]:checked) {
   border-radius: 4px;
 }
 
+/* Pick-up → drop-off on a stop-to-stop row */
+.ride-arrow {
+  margin: 0 6px;
+  color: var(--t3);
+}
+
 /* "est." beside a time that was worked out, not taken from the timetable */
 .eta-tag {
   margin-left: 6px;

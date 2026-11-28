@@ -8,7 +8,7 @@ import ScheduleResults from "./components/ScheduleResults";
 import ModeToggle from "./components/ModeToggle";
 import StopPicker from "./components/StopPicker";
 import StopResults from "./components/StopResults";
-import { stopsInPeriod, findStop } from "./utils/stopIndex";
+import { stopsInPeriod, findStop, connectedStops } from "./utils/stopIndex";
 import ShareButtons from "./components/ShareButtons";
 import LanguageToggle from "./components/LanguageToggle";
 import FeedbackButton from "./components/FeedbackButton";
@@ -28,11 +28,18 @@ const ROUTE_KEY = "tarumt-bus-last-route";
 const DIRECTION_KEY = "tarumt-bus-last-direction";
 const MODE_KEY = "tarumt-bus-mode";
 const STOP_KEY = "tarumt-bus-last-stop";
+const TO_KEY = "tarumt-bus-last-to";
 
-// A stop link looks like #stop=pv12.
-function stopFromHash() {
-  const match = /^#stop=([\w-]+)$/.exec(window.location.hash);
-  return match ? match[1] : "";
+// Stop links: #stop=pv12 (pick-up), #to=arena (drop-off), or both:
+// #stop=pv12&to=east-campus.
+function stopsFromHash() {
+  const params = new URLSearchParams(window.location.hash.slice(1));
+  return { from: params.get("stop") ?? "", to: params.get("to") ?? "" };
+}
+
+// Whether a direct bus goes from `from` to `to` (true if either is empty).
+function pairOk(periodId, from, to) {
+  return !from || !to || connectedStops(periodId, from, "to").has(to);
 }
 
 // Last route / direction the student picked, if it's still a valid choice.
@@ -56,13 +63,22 @@ function App() {
   const [periodId] = useState(() => pickPeriod(periods)?.id ?? "");
   // Stops served in this period, for the By stop picker.
   const [stopOptions] = useState(() => stopsInPeriod(periodId));
-  // A #stop= link opens By stop on that stop; otherwise both come back from the last visit.
-  const [linkedStop] = useState(() => {
-    const id = stopFromHash();
-    return stopOptions.some((s) => s.id === id) ? id : "";
+  // A stop link opens By stop on those stops; otherwise they come back from the last visit.
+  const [linked] = useState(() => {
+    const ids = stopOptions.map((s) => s.id);
+    const { from, to } = stopsFromHash();
+    return { from: ids.includes(from) ? from : "", to: ids.includes(to) ? to : "" };
   });
-  const [stopId, setStopId] = useState(() => linkedStop || readSaved(STOP_KEY, stopOptions.map((s) => s.id)));
-  const [mode, setMode] = useState(() => (linkedStop ? "stop" : readSaved(MODE_KEY, ["route", "stop"]) || "route"));
+  const hasLink = Boolean(linked.from || linked.to);
+  // Pick-up (From) and drop-off (To) stops for By stop; either may be empty.
+  const [stopId, setStopId] = useState(() =>
+    hasLink ? linked.from : readSaved(STOP_KEY, stopOptions.map((s) => s.id))
+  );
+  const [toStopId, setToStopId] = useState(() => {
+    const to = hasLink ? linked.to : readSaved(TO_KEY, stopOptions.map((s) => s.id));
+    return pairOk(periodId, stopId, to) ? to : "";
+  });
+  const [mode, setMode] = useState(() => (hasLink ? "stop" : readSaved(MODE_KEY, ["route", "stop"]) || "route"));
   const [visits, setVisits] = useState(null);
 
   useEffect(() => {
@@ -75,41 +91,75 @@ function App() {
       localStorage.setItem(DIRECTION_KEY, direction);
       localStorage.setItem(MODE_KEY, mode);
       localStorage.setItem(STOP_KEY, stopId);
+      localStorage.setItem(TO_KEY, toStopId);
     } catch {
       // storage unavailable: choices just aren't remembered
     }
-  }, [routeId, direction, mode, stopId]);
+  }, [routeId, direction, mode, stopId, toStopId]);
 
-  // Keep the address bar on the stop being viewed, so it can be bookmarked.
+  // Keep the address bar on the stops being viewed, so it can be bookmarked.
   useEffect(() => {
-    const hash = mode === "stop" && stopId ? `#stop=${stopId}` : "";
+    const params = new URLSearchParams();
+    if (mode === "stop" && stopId) params.set("stop", stopId);
+    if (mode === "stop" && toStopId) params.set("to", toStopId);
+    const hash = params.size ? `#${params}` : "";
     const current = window.location.hash;
-    if (hash === current || (!hash && !current.startsWith("#stop="))) return;
+    if (hash === current || (!hash && !/^#(stop|to)=/.test(current))) return;
     window.history.replaceState(null, "", window.location.pathname + window.location.search + hash);
-  }, [mode, stopId]);
+  }, [mode, stopId, toStopId]);
 
   // A stop link opened in a tab that already has the site open.
   useEffect(() => {
     const onHashChange = () => {
-      const id = stopFromHash();
-      if (!stopOptions.some((s) => s.id === id)) return;
-      setStopId(id);
+      const ids = stopOptions.map((s) => s.id);
+      const { from, to } = stopsFromHash();
+      const fromId = ids.includes(from) ? from : "";
+      const toId = ids.includes(to) ? to : "";
+      if (!fromId && !toId) return;
+      setStopId(fromId);
+      setToStopId(pairOk(periodId, fromId, toId) ? toId : "");
       setMode("stop");
     };
     window.addEventListener("hashchange", onHashChange);
     return () => window.removeEventListener("hashchange", onHashChange);
-  }, [stopOptions]);
+  }, [stopOptions, periodId]);
+
+  // Picking one end keeps the other only if a direct bus still links them.
+  function pickFrom(id) {
+    setStopId(id);
+    if (!pairOk(periodId, id, toStopId)) setToStopId("");
+  }
+  function pickTo(id) {
+    setToStopId(id);
+    if (!pairOk(periodId, stopId, id)) setStopId("");
+  }
+  // Like a ride-hailing app: swap the two ends (the new drop-off is cleared
+  // if no direct bus runs that way).
+  function swapStops() {
+    const [from, to] = [toStopId, stopId];
+    setStopId(from);
+    setToStopId(pairOk(periodId, from, to) ? to : "");
+  }
+
+  // Each picker only offers stops a direct bus links to the other end.
+  const fromOptions = toStopId
+    ? stopOptions.filter((s) => connectedStops(periodId, toStopId, "from").has(s.id))
+    : stopOptions;
+  const toOptions = stopId
+    ? stopOptions.filter((s) => connectedStops(periodId, stopId, "to").has(s.id))
+    : stopOptions;
 
   // Look up the full objects for whichever ids are selected,
   // so ScheduleResults can display labels without re-searching.
   const routeMeta = routes.find((r) => r.id === routeId);
   const periodMeta = periods.find((p) => p.id === periodId);
-  const stopMeta = findStop(stopId);
+  const fromMeta = findStop(stopId);
+  const toMeta = findStop(toStopId);
 
   // Only show results once the choices are made. By stop shows both
   // directions together, so it needs only the stop.
   const showRouteResults = mode === "route" && routeId && direction && periodId;
-  const showStopResults = mode === "stop" && stopMeta && periodId;
+  const showStopResults = mode === "stop" && (fromMeta || toMeta) && periodId;
   const showResults = showRouteResults || showStopResults;
 
   return (
@@ -146,7 +196,46 @@ function App() {
           <DirectionSelect value={direction} onChange={setDirection} />
         </>
       ) : (
-        <StopPicker stops={stopOptions} value={stopId} onChange={setStopId} />
+        <div className="trip-picker">
+          <StopPicker
+            id="from-stop"
+            label={t("fromLabel")}
+            placeholder={t("selectFrom")}
+            title={t("chooseFrom")}
+            note={toMeta ? t("sheetOnlyFrom").replace("{stop}", toMeta.label) : null}
+            stops={fromOptions}
+            allStops={stopOptions}
+            value={stopId}
+            onChange={pickFrom}
+            onClear={() => setStopId("")}
+          />
+          <div className="swap-row">
+            <button
+              type="button"
+              className="swap-btn"
+              onClick={swapStops}
+              disabled={!stopId && !toStopId}
+              aria-label={t("swapStops")}
+              title={t("swapStops")}
+            >
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M8 4v15M4 8l4-4 4 4M16 20V5M20 16l-4 4-4-4" />
+              </svg>
+            </button>
+          </div>
+          <StopPicker
+            id="to-stop"
+            label={t("toLabel")}
+            placeholder={t("selectTo")}
+            title={t("chooseTo")}
+            note={fromMeta ? t("sheetOnlyTo").replace("{stop}", fromMeta.label) : null}
+            stops={toOptions}
+            allStops={stopOptions}
+            value={toStopId}
+            onChange={pickTo}
+            onClear={() => setToStopId("")}
+          />
+        </div>
       )}
       <PeriodSelect period={periodMeta} />
 
@@ -162,9 +251,10 @@ function App() {
 
       {showStopResults && (
         <StopResults
-          key={stopId}
+          key={`${stopId}>${toStopId}`}
           periodId={periodId}
-          stopMeta={stopMeta}
+          fromMeta={fromMeta}
+          toMeta={toMeta}
           periodMeta={periodMeta}
         />
       )}
@@ -174,7 +264,9 @@ function App() {
       <div className="support-row">
         <FeedbackButton
           context={describeView(
-            mode === "stop" ? { stopMeta, periodMeta } : { routeMeta, direction, periodMeta }
+            mode === "stop"
+              ? { stopMeta: fromMeta, toStopMeta: toMeta, periodMeta }
+              : { routeMeta, direction, periodMeta }
           )}
         />
         <CoffeeButton />

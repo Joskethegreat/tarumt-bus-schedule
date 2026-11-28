@@ -121,17 +121,13 @@ export function hasDayGroup(periodId, direction, dayGroup) {
   return Object.values(schedules[periodId] ?? {}).some((r) => dirs.some((d) => r?.[d]?.[dayGroup]?.length));
 }
 
-// Every trip that passes `stopId`, earliest first, in both directions unless
-// `direction` is given. The same bus listed under two routes (same time,
-// same stops) comes back once with both routes.
-export function tripsAtStop({ periodId, direction, dayGroup, stopId }) {
-  const trips = new Map();
-
-  for (const [routeId, dir, group, list] of lists(periodId)) {
-    if ((direction && dir !== direction) || group !== dayGroup) continue;
+// Every timed trip in a period, as { routeId, direction, dayGroup, entry,
+// note, sequence, startIndex, tag }. A trip follows the route note above it;
+// a time note naming a stop on the route means it starts at that stop.
+function* timedTrips(periodId) {
+  for (const [routeId, direction, dayGroup, list] of lists(periodId)) {
     let sequence = null;
     let note = null;
-
     for (const entry of list) {
       if (isRouteNote(entry)) {
         sequence = parseNote(entry.note);
@@ -139,40 +135,106 @@ export function tripsAtStop({ periodId, direction, dayGroup, stopId }) {
         continue;
       }
       if (!entry.time || !sequence) continue;
-
       const marker = entry.note ? byName.get(normalize(entry.note)) : null;
       const markerIndex = marker ? sequence.findIndex((s) => s.stop === marker) : -1;
-      const startIndex = Math.max(markerIndex, 0);
-      const index = sequence.findIndex((s, i) => i >= startIndex && s.stop?.id === stopId);
-      if (index === -1) continue;
+      yield {
+        routeId,
+        direction,
+        dayGroup,
+        entry,
+        note,
+        sequence,
+        startIndex: Math.max(markerIndex, 0),
+        tag: markerIndex === -1 ? entry.note || null : null,
+      };
+    }
+  }
+}
 
-      const tag = markerIndex === -1 ? entry.note || null : null;
-      const key = `${dir}|${entry.time}|${note}|${startIndex}|${tag ?? ""}`;
-      const existing = trips.get(key);
-      if (existing) {
-        if (!existing.routes.some((r) => r.id === routeId)) existing.routes.push({ id: routeId, label: routeLabel.get(routeId) ?? routeId });
-        continue;
-      }
-      const start = sequence[startIndex];
-      const departure = parseTime(entry.time);
-      // Later stops get an estimated time; the first stop's time is the timetable's.
-      const arrival =
-        index > startIndex && departure !== null ? estimateArrival(sequence, startIndex, index, departure) : null;
-      trips.set(key, {
-        key,
-        direction: dir,
-        departTime: entry.time, // when the bus leaves its first stop (timetable)
-        time: arrival !== null ? formatTime(arrival) : entry.time, // at this stop
-        minutes: arrival ?? departure, // at this stop, for sorting and "next bus"
-        estimated: arrival !== null,
-        routes: [{ id: routeId, label: routeLabel.get(routeId) ?? routeId }],
-        note, // full stop order, for the map
-        focusStep: index + 1, // this stop's position in `note`, for the map
-        position: index - startIndex + 1, // 1 = the trip starts here
-        startLabel: start.stop?.label ?? start.name,
-        tag,
+// Stops a direct bus links to `stopId` in this period (any day, either
+// direction): with role "to", stops you can ride to from it; with role
+// "from", stops you can ride from to reach it.
+const linkCache = new Map();
+export function connectedStops(periodId, stopId, role) {
+  if (!linkCache.has(periodId)) {
+    const after = new Map();
+    const before = new Map();
+    const add = (map, a, b) => {
+      if (!map.has(a)) map.set(a, new Set());
+      map.get(a).add(b);
+    };
+    const seen = new Set();
+    for (const { note, sequence, startIndex } of timedTrips(periodId)) {
+      if (seen.has(`${note}|${startIndex}`)) continue;
+      seen.add(`${note}|${startIndex}`);
+      const ids = sequence.slice(startIndex).map((s) => s.stop?.id);
+      ids.forEach((a, i) => {
+        if (!a) return;
+        for (const b of ids.slice(i + 1)) {
+          if (!b || b === a) continue;
+          add(after, a, b);
+          add(before, b, a);
+        }
       });
     }
+    linkCache.set(periodId, { after, before });
+  }
+  const { after, before } = linkCache.get(periodId);
+  return (role === "to" ? after : before).get(stopId) ?? new Set();
+}
+
+// The buses for a pick-up stop (`fromId`), a drop-off stop (`toId`), or a
+// pair, on one day, earliest first. With only one stop, every bus at that
+// stop; with both, only buses that reach `toId` after `fromId`. The same bus
+// listed under two routes (same time, same stops) comes back once with both.
+export function tripsBetween({ periodId, dayGroup, fromId, toId }) {
+  const trips = new Map();
+
+  for (const trip of timedTrips(periodId)) {
+    const { routeId, direction, entry, note, sequence, startIndex, tag } = trip;
+    if (trip.dayGroup !== dayGroup) continue;
+
+    // Where you get on (or, with only a drop-off stop, where you get off).
+    const boardIndex = fromId ? sequence.findIndex((s, i) => i >= startIndex && s.stop?.id === fromId) : -1;
+    if (fromId && boardIndex === -1) continue;
+    const alightIndex = toId
+      ? sequence.findIndex((s, i) => i > (fromId ? boardIndex : startIndex) && s.stop?.id === toId)
+      : -1;
+    if (toId && alightIndex === -1) continue;
+    const index = fromId ? boardIndex : alightIndex; // "this stop" for a single-stop view
+
+    const key = `${direction}|${entry.time}|${note}|${startIndex}|${tag ?? ""}`;
+    const existing = trips.get(key);
+    if (existing) {
+      if (!existing.routes.some((r) => r.id === routeId)) existing.routes.push({ id: routeId, label: routeLabel.get(routeId) ?? routeId });
+      continue;
+    }
+
+    const start = sequence[startIndex];
+    const departure = parseTime(entry.time);
+    // Later stops get an estimated time; the first stop's time is the timetable's.
+    const at = (i) => (i > startIndex && departure !== null ? estimateArrival(sequence, startIndex, i, departure) : null);
+    const arrival = at(index);
+    const dropOff = fromId && toId ? at(alightIndex) : null;
+    const minutes = arrival ?? departure;
+
+    trips.set(key, {
+      key,
+      direction,
+      departTime: entry.time, // when the bus leaves its first stop (timetable)
+      time: arrival !== null ? formatTime(arrival) : entry.time, // at this stop (pick-up, if given)
+      minutes, // at this stop, for sorting and "next bus"
+      estimated: arrival !== null,
+      // With a pick-up and drop-off: estimated time at the drop-off and ride length.
+      dropOffTime: dropOff !== null ? formatTime(dropOff) : null,
+      rideMinutes: dropOff !== null && minutes !== null ? dropOff - minutes : null,
+      routes: [{ id: routeId, label: routeLabel.get(routeId) ?? routeId }],
+      note, // full stop order, for the map
+      focusStep: index + 1, // this stop's position in `note`, for the map
+      position: index - startIndex + 1, // 1 = the trip starts here
+      startLabel: start.stop?.label ?? start.name,
+      tag,
+    });
   }
 
   return [...trips.values()].sort((a, b) => (a.minutes ?? Infinity) - (b.minutes ?? Infinity));

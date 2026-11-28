@@ -1,9 +1,14 @@
 // Choosing a bus stop (the By stop view): a field that opens a sheet of stop
-// cards, grouped by area, with a search box on top.
+// cards, grouped by area, with a search box on top. Used twice, for the
+// pick-up (From) and drop-off (To) stops.
 // Props:
-//  - stops: array from stopsInPeriod() (each has label, area, image, routes)
+//  - id, label, placeholder: the field's id, label and empty text
+//  - title: the sheet's heading
+//  - note: optional line under the search box (why the list is shorter)
+//  - stops: the stops to offer, from stopsInPeriod() (label, area, image, routes)
 //  - value: currently selected stop id
-//  - onChange: function to call when user picks a new stop
+//  - onChange: called with the picked stop id
+//  - onClear: called by the field's × button
 
 import { useState, useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
@@ -22,17 +27,19 @@ function searchText(stop) {
     .toLowerCase();
 }
 
-export default function StopPicker({ stops, value, onChange }) {
+export default function StopPicker({ id, label, placeholder, title, note, stops, allStops, value, onChange, onClear }) {
   const { t } = useLanguage();
   const [open, setOpen] = useState(false);
-  const selected = stops.find((s) => s.id === value);
+  // The chosen stop may not be in a filtered list, so look it up in all stops.
+  const selected = (allStops ?? stops).find((s) => s.id === value);
 
   return (
-    <div className="field">
-      <label htmlFor="stop-picker">{t("yourStopLabel")}</label>
+    <div className="field stop-field">
+      <label htmlFor={id}>{label}</label>
+      <div className="stop-trigger-wrap">
       <button
         type="button"
-        id="stop-picker"
+        id={id}
         className={selected ? "stop-trigger" : "stop-trigger empty"}
         aria-haspopup="dialog"
         aria-expanded={open}
@@ -47,12 +54,22 @@ export default function StopPicker({ stops, value, onChange }) {
             </span>
           </>
         ) : (
-          <span className="stop-trigger-text">{t("selectStop")}</span>
+          <span className="stop-trigger-text">{placeholder}</span>
         )}
       </button>
+      {selected && onClear && (
+        <button type="button" className="stop-clear" onClick={onClear} aria-label={`${t("clearStop")}: ${label}`}>
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true">
+            <path d="M7 7l10 10M17 7 7 17" />
+          </svg>
+        </button>
+      )}
+      </div>
 
       {open && (
         <StopSheet
+          title={title}
+          note={note}
           stops={stops}
           value={value}
           onPick={(id) => {
@@ -66,7 +83,7 @@ export default function StopPicker({ stops, value, onChange }) {
   );
 }
 
-function StopSheet({ stops, value, onPick, onClose }) {
+function StopSheet({ title, note, stops, value, onPick, onClose }) {
   const { t } = useLanguage();
   const [query, setQuery] = useState("");
   const sheetRef = useRef(null);
@@ -132,7 +149,7 @@ function StopSheet({ stops, value, onPick, onClose }) {
         onClick={(e) => e.stopPropagation()}
       >
         <div className="stop-sheet-header">
-          <h2 id="stop-sheet-title">{t("chooseStop")}</h2>
+          <h2 id="stop-sheet-title">{title}</h2>
           <button type="button" className="stop-sheet-close" onClick={onClose} aria-label={t("close")}>
             <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
               <path d="M6 6l12 12M18 6 6 18" />
@@ -156,8 +173,14 @@ function StopSheet({ stops, value, onPick, onClose }) {
           />
         </div>
 
+        {note && <p className="stop-sheet-note">{note}</p>}
+
         <div className="stop-sheet-body">
-          {groups.length === 0 && <p className="stop-sheet-empty">{t("noStopsMatch").replace("{q}", query.trim())}</p>}
+          {groups.length === 0 && (
+            <p className="stop-sheet-empty">
+              {stops.length === 0 ? t("noLinkedStops") : t("noStopsMatch").replace("{q}", query.trim())}
+            </p>
+          )}
           {groups.map((group) => (
             <section key={group.id} className="stop-area" aria-labelledby={`area-${group.id}`}>
               <h3 id={`area-${group.id}`} className="stop-area-title">

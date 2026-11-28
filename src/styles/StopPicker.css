@@ -314,3 +314,93 @@
     animation: none;
   }
 }
+
+/* ---- From / To: × to clear a field, ⇅ to swap them ---- */
+.stop-trigger-wrap {
+  position: relative;
+}
+
+.stop-trigger-wrap:has(.stop-clear) .stop-trigger {
+  /* room for the × instead of the chevron */
+  padding-right: 52px;
+  background-image: none;
+}
+
+.stop-clear {
+  position: absolute;
+  top: 50%;
+  right: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: none;
+  color: var(--icon);
+  cursor: pointer;
+  transform: translateY(-50%);
+}
+
+.stop-clear:hover {
+  color: var(--icon-hover);
+  background: var(--tab-bg);
+}
+
+.stop-clear:focus-visible,
+.swap-btn:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+
+.trip-picker .stop-field {
+  margin-bottom: 0;
+}
+
+.swap-row {
+  display: flex;
+  justify-content: center;
+  margin: 6px 0 2px;
+}
+
+.swap-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid var(--hairline);
+  border-radius: 50%;
+  background: var(--field-bg);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  color: var(--t2);
+  cursor: pointer;
+  transition: transform 150ms ease-out;
+}
+
+.swap-btn:active:not(:disabled) {
+  transform: rotate(180deg);
+}
+
+.swap-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.trip-picker {
+  margin-bottom: 24px;
+}
+
+/* Why the sheet lists fewer stops (only ones a direct bus links) */
+.stop-sheet-note {
+  margin: 0 16px 8px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--chip-bg);
+  color: var(--chip-text);
+  font-size: 0.82rem;
+  line-height: 1.35;
+}
