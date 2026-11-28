@@ -18,6 +18,15 @@ function Icon({ size = 20, children }) {
   );
 }
 
+// Funnel: the "search by" filter above the form.
+export function FilterIcon(props) {
+  return (
+    <Icon {...props}>
+      <path d="M3 5h18l-7 8.5V19l-4 2v-7.5L3 5z" />
+    </Icon>
+  );
+}
+
 export function HelpIcon(props) {
   return (
     <Icon {...props}>
