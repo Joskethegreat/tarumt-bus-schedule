@@ -53,16 +53,26 @@ function* lists(periodId) {
   }
 }
 
-// Off-campus stops that appear anywhere in this period, A to Z, for the picker.
+// Off-campus stops that appear anywhere in this period, in stops.js order,
+// each with the (short) names of the routes that pass it: [{ ...stop, routes: ["Melati Utama", ...] }].
 export function stopsInPeriod(periodId) {
-  const found = new Set();
-  for (const [, , , list] of lists(periodId)) {
+  const routesByStop = new Map();
+  for (const [routeId, , , list] of lists(periodId)) {
     for (const entry of list) {
       if (!isRouteNote(entry)) continue;
-      for (const { stop } of parseNote(entry.note)) if (stop && !stop.campus) found.add(stop);
+      for (const { stop } of parseNote(entry.note)) {
+        if (!stop || stop.campus) continue;
+        if (!routesByStop.has(stop.id)) routesByStop.set(stop.id, new Set());
+        routesByStop.get(stop.id).add(routeId);
+      }
     }
   }
-  return [...found].sort((a, b) => a.label.localeCompare(b.label, "en", { numeric: true }));
+  return stops
+    .filter((stop) => routesByStop.has(stop.id))
+    .map((stop) => ({
+      ...stop,
+      routes: routes.filter((r) => routesByStop.get(stop.id).has(r.id)).map((r) => r.shortLabel ?? r.label),
+    }));
 }
 
 // Whether any route has a timetable for this day / direction.

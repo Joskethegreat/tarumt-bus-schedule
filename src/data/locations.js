@@ -30,6 +30,9 @@ export const locations = {
   "The Nest": { lat: 3.1991009287947296, lng: 101.71607781502631 },
   "Colombia Hospital": { lat: 3.200945115363478, lng: 101.7184587324646 },
   "Stop near Colombia Hospital": { lat: 3.200945115363478, lng: 101.7184587324646 },
+  "Columbia Hospital": { lat: 3.200945115363478, lng: 101.7184587324646 },
+  "DK Suite Apartment": { lat: 3.20865779197948, lng: 101.71994360274809 },
+  "PV10/12/13/15/16": { lat: 3.2025011, lng: 101.7163989 }, // PV15 Platinum Lake (Google Maps via Apify)
   "Stop near Setapak Central": { lat: 3.2024037984259306, lng: 101.7204567818292 },
   "Stop before Setapak Central": { lat: 3.2024037984259306, lng: 101.7204567818292 },
   "LRT Taman Melati": { lat: 3.219724315792579, lng: 101.72340711296849 },

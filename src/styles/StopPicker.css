@@ -1,0 +1,316 @@
+/* ---- The field: looks like the other dropdowns, opens the sheet ---- */
+.stop-trigger {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 56px;
+  padding: 10px 36px 10px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 16px;
+  background: var(--field-bg) var(--select-chevron) no-repeat right 12px center / 14px 14px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+  font: inherit;
+  font-size: 1rem;
+  color: var(--field-text);
+  text-align: left;
+  cursor: pointer;
+}
+
+.stop-trigger.empty {
+  padding-left: 16px;
+  font-style: italic;
+  color: var(--t3);
+}
+
+.stop-trigger:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+
+.stop-trigger-thumb {
+  flex-shrink: 0;
+  width: 48px;
+  height: 36px;
+  border-radius: 8px;
+  object-fit: cover;
+}
+
+.stop-trigger-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.stop-trigger-name {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.stop-trigger-area {
+  font-size: 0.78rem;
+  color: var(--t3);
+}
+
+/* ---- The sheet: slides up from the bottom on phones, centred on wider screens ---- */
+.stop-sheet-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.45);
+  animation: stop-fade-in 160ms ease-out;
+}
+
+.stop-sheet {
+  outline: none; /* focused on open (phones) so screen readers start here */
+  display: flex;
+  flex-direction: column;
+  width: min(560px, 100%);
+  /* Fixed height, so the sheet doesn't jump while search results change */
+  height: 88vh;
+  height: 88dvh;
+  border-radius: 22px 22px 0 0;
+  border: 1px solid var(--modal-border);
+  border-bottom: none;
+  background: var(--modal-bg);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.25);
+  color: var(--t1);
+  text-align: left;
+  animation: stop-sheet-up 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@media (min-width: 640px) {
+  .stop-sheet-overlay {
+    align-items: center;
+    padding: 24px;
+  }
+  .stop-sheet {
+    border-radius: 22px;
+    border-bottom: 1px solid var(--modal-border);
+    height: min(760px, 90vh);
+  }
+}
+
+@keyframes stop-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes stop-sheet-up {
+  from {
+    transform: translateY(24px);
+    opacity: 0;
+  }
+}
+
+.stop-sheet-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 16px 10px 20px;
+}
+
+.stop-sheet-header h2 {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+
+.stop-sheet-close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: var(--close-bg);
+  color: var(--t1);
+  cursor: pointer;
+}
+
+.stop-sheet-close:focus-visible,
+.stop-card:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+
+.stop-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 16px 8px;
+  padding: 0 12px;
+  border: 1px solid var(--input-border);
+  border-radius: 12px;
+  background: var(--input-bg);
+  color: var(--t3);
+}
+
+.stop-search:focus-within {
+  border-color: var(--blue);
+}
+
+.stop-search input {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  border: none;
+  background: none;
+  outline: none;
+  font: inherit;
+  font-size: 1rem; /* 16px stops iOS zooming in on focus */
+  color: var(--ink);
+}
+
+.stop-sheet-body {
+  flex: 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 4px 16px calc(20px + env(safe-area-inset-bottom));
+}
+
+.stop-sheet-empty {
+  margin: 32px 0;
+  text-align: center;
+  color: var(--t3);
+}
+
+/* ---- Area groups ---- */
+.stop-area + .stop-area {
+  margin-top: 18px;
+}
+
+.stop-area-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 4px 10px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--t3);
+}
+
+.stop-area-count {
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--chip-bg);
+  color: var(--chip-text);
+  font-size: 0.7rem;
+  letter-spacing: 0;
+}
+
+.stop-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+@media (min-width: 640px) {
+  .stop-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* ---- Stop card ---- */
+.stop-card {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--hairline);
+  border-radius: 14px;
+  background: var(--stop-item-bg);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  font: inherit;
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+  transition: transform 100ms ease-out, box-shadow 150ms ease, border-color 150ms ease;
+}
+
+@media (hover: hover) {
+  .stop-card:hover {
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
+  }
+}
+
+.stop-card:active {
+  transform: scale(0.97);
+}
+
+.stop-card.selected {
+  border-color: var(--blue);
+  box-shadow: 0 0 0 2px var(--blue);
+}
+
+.stop-card-photo {
+  position: relative;
+  display: block;
+  aspect-ratio: 16 / 9;
+  background: var(--surface-2);
+}
+
+.stop-card-photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.stop-card-check {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--blue);
+  color: #fff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+}
+
+.stop-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 10px 10px;
+}
+
+.stop-card-name {
+  font-size: 0.88rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.stop-card-routes {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: 0.72rem;
+  line-height: 1.35;
+  color: var(--t3);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stop-sheet-overlay,
+  .stop-sheet {
+    animation: none;
+  }
+}

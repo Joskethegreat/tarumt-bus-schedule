@@ -6,7 +6,7 @@ import DirectionSelect from "./components/DirectionSelect";
 import PeriodSelect from "./components/PeriodSelect";
 import ScheduleResults from "./components/ScheduleResults";
 import ModeToggle from "./components/ModeToggle";
-import StopSelect from "./components/StopSelect";
+import StopPicker from "./components/StopPicker";
 import StopResults from "./components/StopResults";
 import { stopsInPeriod, findStop } from "./utils/stopIndex";
 import ShareButtons from "./components/ShareButtons";
@@ -130,7 +130,7 @@ function App() {
       {mode === "route" ? (
         <RouteSelect routes={routes} value={routeId} onChange={setRouteId} />
       ) : (
-        <StopSelect stops={stopOptions} value={stopId} onChange={setStopId} />
+        <StopPicker stops={stopOptions} value={stopId} onChange={setStopId} />
       )}
       <DirectionSelect value={direction} onChange={setDirection} />
       <PeriodSelect period={periodMeta} />

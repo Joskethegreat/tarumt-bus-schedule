@@ -8,6 +8,7 @@ export const routes = [
   {
     id: "wangsa-maju",
     label: "Wangsa Maju",
+    shortLabel: "Wangsa Maju", // used where space is tight (stop cards)
     stopsToCampus: [
       "Wangsa Maju Section 2",
       "Hospital ATM Tuanku Mizan",
@@ -29,6 +30,7 @@ export const routes = [
   {
     id: "melati-utama",
     label: "Melati Utama",
+    shortLabel: "Melati Utama",
     stopsToCampus: [
       "Melati Utama",
       "Junction MU",
@@ -50,6 +52,7 @@ export const routes = [
   {
     id: "pv18-teratai",
     label: "PV18 / Teratai Residency / GK",
+    shortLabel: "PV18 / Teratai",
     stopsToCampus: [
       "PV18",
       "Teratai Residency Condo",
@@ -74,6 +77,7 @@ export const routes = [
   {
     id: "pv10-12-15-16",
     label: "PV10 / 12 / 13 / 15 / 16",
+    shortLabel: "PV10–16",
     stopsToCampus: [
       "PV12",
       "PV10",

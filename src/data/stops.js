@@ -6,38 +6,176 @@
 // List every spelling under `aliases` so they all count as the same stop.
 //
 // - id: short, stable, used in the link (#stop=pv12). DO NOT change once live.
-// - label: what students see in the stop picker.
+// - label: what students see.
 // - aliases: every other name used for this stop in schedules.js notes.
+// - area: which group the stop is listed under in the stop picker (see `areas`).
+// - place: the Google Maps place the stop is named after (name + coordinates),
+//   looked up with Apify's Google Maps Scraper on 28 Nov 2026. These are the
+//   building's own position; the map pins in locations.js mark where the bus
+//   actually stops, so the two can differ by up to ~200 m. Left out where
+//   Google had no single matching place (junctions, roadside stops).
+// - image: photo for the stop card. All stops use the same placeholder for
+//   now; import a photo and set it here to replace it.
 // - campus: stops on campus. They're left out of the picker because every
 //   route passes them (use "By route" for those).
 //
 // When a new schedule adds a stop name that isn't listed here, the dev
 // console warns about it (see utils/stopIndex.js). Add it as an alias or a new stop.
 
-export const stops = [
-  { id: "wangsa-maju-s2", label: "Wangsa Maju Section 2" },
-  { id: "hospital-atm", label: "Hospital ATM Tuanku Mizan", aliases: ["Hospital ATM Tunku Mizan"] },
-  { id: "metroview", label: "Wangsa Metroview bus stop", aliases: ["Metroview bus stop", "Bus Stop Metroview", "Perhentian Bas Wangsa Metroview"] },
-  { id: "lrt-wangsa-maju", label: "LRT Wangsa Maju", aliases: ["LRT"] },
-  { id: "tarvilla", label: "Tarvilla" },
-  { id: "melati-utama", label: "Melati Utama" },
-  { id: "junction-mu", label: "Junction MU" },
-  { id: "lrt-taman-melati", label: "Junction near LRT Taman Melati", aliases: ["LRT Taman Melati"] },
-  { id: "dk-suites", label: "DK Suites Apartment", aliases: ["DK Suite Apartment", "DK Suites Apt", "DK Suite Apt"] },
-  { id: "pv9", label: "PV9" },
-  { id: "pv10", label: "PV10" },
-  { id: "pv12", label: "PV12 (Mydin)", aliases: ["PV12", "PV12 Mydin"] },
-  { id: "pv10-16", label: "PV10/12/13/15/16", aliases: ["PV10/12/13/15/16"] },
-  { id: "pv18", label: "PV18" },
-  { id: "pv128", label: "PV128" },
-  { id: "teratai", label: "Teratai Residency", aliases: ["Teratai Residency Condo"] },
-  { id: "prima-setapak", label: "Prima Setapak" },
-  { id: "whole-fruit-market", label: "Whole Fruit Market" },
-  { id: "the-nest", label: "The Nest" },
-  { id: "colombia-hospital", label: "Colombia Hospital", aliases: ["Columbia Hospital", "Stop near Colombia Hospital"] },
-  { id: "setapak-central", label: "Setapak Central" },
-  { id: "near-setapak-central", label: "Stop near Setapak Central", aliases: ["Stop before Setapak Central"] },
-  { id: "kem-wardieburn", label: "Kem Wardieburn" },
+import placeholder from "../assets/stop-placeholder.webp";
+
+// Picker groups, in the order they're shown. Names come from the
+// neighbourhood Google Maps gives for the stops in each group.
+export const areas = [
+  { id: "wangsa-maju", label: "Wangsa Maju" },
+  { id: "desa-setapak", label: "Desa Setapak" },
+  { id: "taman-melati", label: "Taman Melati" },
+  { id: "danau-kota", label: "Danau Kota" },
+  { id: "setapak", label: "Setapak" },
+];
+
+const list = [
+  // Wangsa Maju
+  { id: "wangsa-maju-s2", label: "Wangsa Maju Section 2", area: "wangsa-maju" },
+  {
+    id: "hospital-atm",
+    label: "Hospital ATM Tuanku Mizan",
+    area: "wangsa-maju",
+    aliases: ["Hospital ATM Tunku Mizan"],
+    place: { name: "Hospital Angkatan Tentera Tuanku Mizan", lat: 3.2098305, lng: 101.7382215 },
+  },
+  {
+    id: "metroview",
+    label: "Wangsa Metroview bus stop",
+    area: "wangsa-maju",
+    aliases: ["Metroview bus stop", "Bus Stop Metroview", "Perhentian Bas Wangsa Metroview"],
+    place: { name: "Wangsa Metroview", lat: 3.2041975, lng: 101.7361963 },
+  },
+  {
+    id: "kem-wardieburn",
+    label: "Kem Wardieburn",
+    area: "wangsa-maju",
+    place: { name: "Wardieburn Camp Masjid", lat: 3.2056611, lng: 101.7245176 },
+  },
+
+  // Desa Setapak
+  {
+    id: "lrt-wangsa-maju",
+    label: "LRT Wangsa Maju",
+    area: "desa-setapak",
+    aliases: ["LRT"],
+    place: { name: "LRT Wangsa Maju station", lat: 3.2057122, lng: 101.7319628 },
+  },
+  {
+    id: "tarvilla",
+    label: "Tarvilla",
+    area: "desa-setapak",
+    place: { name: "Tar Villa Setapak", lat: 3.2082833, lng: 101.7292935 },
+  },
+
+  // Taman Melati
+  { id: "melati-utama", label: "Melati Utama", area: "taman-melati" },
+  { id: "junction-mu", label: "Junction MU", area: "taman-melati" },
+  {
+    id: "lrt-taman-melati",
+    label: "Junction near LRT Taman Melati",
+    area: "taman-melati",
+    aliases: ["LRT Taman Melati"],
+    place: { name: "LRT Taman Melati station", lat: 3.2195559, lng: 101.7218958 },
+  },
+  {
+    id: "pv9",
+    label: "PV9",
+    area: "taman-melati",
+    place: { name: "PV 9 Residence", lat: 3.2179226, lng: 101.7251751 },
+  },
+
+  // Danau Kota
+  {
+    id: "dk-suites",
+    label: "DK Suites Apartment",
+    area: "danau-kota",
+    aliases: ["DK Suite Apartment", "DK Suites Apt", "DK Suite Apt"],
+    place: { name: "Danau Kota Suite Apartments", lat: 3.2089163, lng: 101.7188186 },
+  },
+  {
+    id: "pv10",
+    label: "PV10",
+    area: "danau-kota",
+    place: { name: "PV10 Platinum Lake Condo", lat: 3.2037347, lng: 101.7150454 },
+  },
+  {
+    id: "pv12",
+    label: "PV12 (Mydin)",
+    area: "danau-kota",
+    aliases: ["PV12", "PV12 Mydin"],
+    place: { name: "PV12 Platinum Lake Condominium", lat: 3.2064076, lng: 101.7171801 },
+  },
+  {
+    id: "pv10-16",
+    label: "PV10/12/13/15/16",
+    area: "danau-kota",
+    aliases: ["PV10/12/13/15/16"],
+    place: { name: "PV15 Platinum Lake Condominium", lat: 3.2025011, lng: 101.7163989 },
+  },
+  {
+    id: "pv128",
+    label: "PV128",
+    area: "danau-kota",
+    place: { name: "PV 128", lat: 3.2003577, lng: 101.7170966 },
+  },
+  {
+    id: "colombia-hospital",
+    label: "Columbia Asia Hospital",
+    area: "danau-kota",
+    aliases: ["Colombia Hospital", "Columbia Hospital", "Stop near Colombia Hospital"],
+    place: { name: "Columbia Asia Hospital Setapak", lat: 3.2012916, lng: 101.7181943 },
+  },
+  {
+    id: "setapak-central",
+    label: "Setapak Central",
+    area: "danau-kota",
+    place: { name: "KIPMall Setapak", lat: 3.2043282, lng: 101.7210854 },
+  },
+  {
+    id: "near-setapak-central",
+    label: "Stop near Setapak Central",
+    area: "danau-kota",
+    aliases: ["Stop before Setapak Central"],
+  },
+  {
+    id: "the-nest",
+    label: "The Nest",
+    area: "danau-kota",
+    place: { name: "The Nest Setapak", lat: 3.1989961, lng: 101.7142598 },
+  },
+
+  // Setapak
+  {
+    id: "pv18",
+    label: "PV18",
+    area: "setapak",
+    place: { name: "PV18 Residence Setapak", lat: 3.203576, lng: 101.7131588 },
+  },
+  {
+    id: "teratai",
+    label: "Teratai Residency",
+    area: "setapak",
+    aliases: ["Teratai Residency Condo"],
+    place: { name: "Residensi Teratai, Setapak", lat: 3.2006747, lng: 101.7114623 },
+  },
+  {
+    id: "prima-setapak",
+    label: "Prima Setapak",
+    area: "setapak",
+    place: { name: "Prima Setapak Condominium", lat: 3.1976328, lng: 101.7110315 },
+  },
+  {
+    id: "whole-fruit-market",
+    label: "Whole Fruit Market",
+    area: "setapak",
+    place: { name: "Whole Foods Express Setapak Genting Klang", lat: 3.1961915, lng: 101.71285 },
+  },
 
   // On campus: not offered in the picker.
   { id: "east-campus", label: "East Campus (Gate 7)", campus: true, aliases: ["East Campus(Gate 7)", "East Campus", "Gate 7 TAR UMT", "Gate 7 East Campus"] },
@@ -47,3 +185,5 @@ export const stops = [
   { id: "citc-3", label: "Bus Stop 3 (CITC)", campus: true, aliases: ["Bus Stop 3(CITC)", "Bus Stop 3", "CITC"] },
   { id: "citc-4", label: "Bus Stop 4 (CITC)", campus: true, aliases: ["Bus Stop 4(CITC)", "Bus Stop 4"] },
 ];
+
+export const stops = list.map((stop) => ({ image: placeholder, ...stop }));

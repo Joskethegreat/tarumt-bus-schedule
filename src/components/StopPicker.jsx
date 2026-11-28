@@ -1,0 +1,203 @@
+// Choosing a bus stop (the By stop view): a field that opens a sheet of stop
+// cards, grouped by area, with a search box on top.
+// Props:
+//  - stops: array from stopsInPeriod() (each has label, area, image, routes)
+//  - value: currently selected stop id
+//  - onChange: function to call when user picks a new stop
+
+import { useState, useEffect, useRef } from "react";
+import { createPortal } from "react-dom";
+import { areas } from "../data/stops";
+import { useLanguage } from "../context/LanguageContext";
+import "../styles/StopPicker.css";
+
+const areaLabel = new Map(areas.map((a) => [a.id, a.label]));
+
+// What a student might type to find a stop: its names and its area. Route
+// names are left out, or "Teratai" would match every stop on that route.
+function searchText(stop) {
+  return [stop.label, ...(stop.aliases ?? []), areaLabel.get(stop.area), stop.place?.name]
+    .filter(Boolean)
+    .join(" ")
+    .toLowerCase();
+}
+
+export default function StopPicker({ stops, value, onChange }) {
+  const { t } = useLanguage();
+  const [open, setOpen] = useState(false);
+  const selected = stops.find((s) => s.id === value);
+
+  return (
+    <div className="field">
+      <label htmlFor="stop-picker">{t("yourStopLabel")}</label>
+      <button
+        type="button"
+        id="stop-picker"
+        className={selected ? "stop-trigger" : "stop-trigger empty"}
+        aria-haspopup="dialog"
+        aria-expanded={open}
+        onClick={() => setOpen(true)}
+      >
+        {selected ? (
+          <>
+            <img className="stop-trigger-thumb" src={selected.image} alt="" />
+            <span className="stop-trigger-text">
+              <span className="stop-trigger-name">{selected.label}</span>
+              <span className="stop-trigger-area">{areaLabel.get(selected.area)}</span>
+            </span>
+          </>
+        ) : (
+          <span className="stop-trigger-text">{t("selectStop")}</span>
+        )}
+      </button>
+
+      {open && (
+        <StopSheet
+          stops={stops}
+          value={value}
+          onPick={(id) => {
+            onChange(id);
+            setOpen(false);
+          }}
+          onClose={() => setOpen(false)}
+        />
+      )}
+    </div>
+  );
+}
+
+function StopSheet({ stops, value, onPick, onClose }) {
+  const { t } = useLanguage();
+  const [query, setQuery] = useState("");
+  const sheetRef = useRef(null);
+  const searchRef = useRef(null);
+  // Latest onClose, so a parent re-render doesn't re-run the dialog setup below.
+  const closeRef = useRef(onClose);
+  useEffect(() => {
+    closeRef.current = onClose;
+  });
+
+  // Dialog behaviour: focus moves in (to the search box with a mouse; on phones
+  // to the sheet itself, so the keyboard doesn't cover the cards), Escape closes, Tab stays inside,
+  // the page behind doesn't scroll, and focus goes back to the field on close.
+  useEffect(() => {
+    const previouslyFocused = document.activeElement;
+    const target = window.matchMedia("(pointer: fine)").matches ? searchRef.current : sheetRef.current;
+    target?.focus({ preventScroll: true });
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    const onKey = (e) => {
+      if (e.key === "Escape") closeRef.current();
+      if (e.key !== "Tab" || !sheetRef.current) return;
+      const items = [...sheetRef.current.querySelectorAll("button, input")];
+      const first = items[0];
+      const last = items[items.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.body.style.overflow = overflow;
+      previouslyFocused?.focus?.({ preventScroll: true });
+    };
+  }, []);
+
+  // Reopening the sheet: scroll to the chosen stop's area, heading included.
+  useEffect(() => {
+    sheetRef.current?.querySelector(".stop-card.selected")?.closest(".stop-area")?.scrollIntoView({ block: "start" });
+  }, []);
+
+  const q = query.trim().toLowerCase();
+  const shown = q ? stops.filter((s) => searchText(s).includes(q)) : stops;
+  const groups = areas
+    .map((area) => ({ ...area, stops: shown.filter((s) => s.area === area.id) }))
+    .filter((g) => g.stops.length);
+
+  return createPortal(
+    <div className="stop-sheet-overlay" onClick={onClose}>
+      <div
+        className="stop-sheet"
+        ref={sheetRef}
+        role="dialog"
+        aria-modal="true"
+        tabIndex={-1}
+        aria-labelledby="stop-sheet-title"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="stop-sheet-header">
+          <h2 id="stop-sheet-title">{t("chooseStop")}</h2>
+          <button type="button" className="stop-sheet-close" onClick={onClose} aria-label={t("close")}>
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
+              <path d="M6 6l12 12M18 6 6 18" />
+            </svg>
+          </button>
+        </div>
+
+        <div className="stop-search">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="7" />
+            <path d="m20 20-3.5-3.5" />
+          </svg>
+          <input
+            ref={searchRef}
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder={t("searchStops")}
+            aria-label={t("searchStops")}
+            enterKeyHint="search"
+          />
+        </div>
+
+        <div className="stop-sheet-body">
+          {groups.length === 0 && <p className="stop-sheet-empty">{t("noStopsMatch").replace("{q}", query.trim())}</p>}
+          {groups.map((group) => (
+            <section key={group.id} className="stop-area" aria-labelledby={`area-${group.id}`}>
+              <h3 id={`area-${group.id}`} className="stop-area-title">
+                {group.label}
+                <span className="stop-area-count">{group.stops.length}</span>
+              </h3>
+              <div className="stop-grid">
+                {group.stops.map((stop) => {
+                  const isSelected = stop.id === value;
+                  return (
+                    <button
+                      key={stop.id}
+                      type="button"
+                      className={isSelected ? "stop-card selected" : "stop-card"}
+                      aria-pressed={isSelected}
+                      onClick={() => onPick(stop.id)}
+                    >
+                      <span className="stop-card-photo">
+                        <img src={stop.image} alt="" loading="lazy" decoding="async" />
+                        {isSelected && (
+                          <span className="stop-card-check" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+                              <path d="M5 12.5 10 17l9-10" />
+                            </svg>
+                          </span>
+                        )}
+                      </span>
+                      <span className="stop-card-body">
+                        <span className="stop-card-name">{stop.label}</span>
+                        <span className="stop-card-routes">{stop.routes.join(" · ")}</span>
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </section>
+          ))}
+        </div>
+      </div>
+    </div>,
+    document.body
+  );
+}
