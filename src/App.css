@@ -725,3 +725,116 @@ select:has(option[value=""]:checked) {
     animation: none;
   }
 }
+
+/* ---- Find buses by: Route | Stop ---- */
+.mode-toggle {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 16px;
+  border: 1px solid var(--tab-border);
+  background: var(--tab-bg);
+}
+
+.mode-option {
+  min-height: 44px;
+  border: none;
+  border-radius: 12px;
+  background: transparent;
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--t3);
+  cursor: pointer;
+  transition: background-color 150ms ease, color 150ms ease, box-shadow 150ms ease;
+}
+
+.mode-option.active {
+  background: var(--field-bg);
+  color: var(--field-text);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+}
+
+:root[data-theme="dark"] .mode-option.active {
+  background: var(--surface-2);
+}
+
+.mode-option:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 1px;
+}
+
+/* ---- By stop results ---- */
+.stop-heading {
+  margin-bottom: 6px;
+  font-size: 1.05rem;
+  line-height: 1.35;
+}
+
+.stop-shared-routes {
+  margin-bottom: 10px;
+}
+
+.stop-hint {
+  margin: 0 0 12px;
+  font-size: 0.85rem;
+  line-height: 1.4;
+  color: var(--t3);
+}
+
+.stop-trips > li {
+  padding: 0;
+}
+
+.stop-trips > li.next {
+  padding: 0 8px;
+}
+
+/* Whole row opens the map for that trip */
+.stop-trip {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+  padding: 10px 4px;
+  border: none;
+  border-radius: 10px;
+  background: none;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+.stop-trip:active {
+  background: var(--chip-bg);
+}
+
+.stop-trip:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 1px;
+}
+
+.stop-trip-routes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px;
+}
+
+.route-chip {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--chip-bg);
+  color: var(--chip-text);
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.stop-trip-detail {
+  font-size: 0.78rem;
+  font-weight: 400;
+  color: var(--t3);
+}
