@@ -41,6 +41,13 @@ export function todayDayGroup(now = new Date()) {
   return "monThu";
 }
 
+// Minutes after midnight (455) -> "7:35 AM", the timetable's own format.
+export function formatTime(minutes) {
+  const h = Math.floor(minutes / 60) % 24;
+  const m = String(minutes % 60).padStart(2, "0");
+  return `${h % 12 || 12}:${m} ${h < 12 ? "AM" : "PM"}`;
+}
+
 // "7:35 AM" -> minutes after midnight (455); null if it can't be read.
 export function parseTime(text) {
   const match = /^(\d{1,2}):(\d{2})\s*(AM|PM)$/i.exec(text?.trim() ?? "");

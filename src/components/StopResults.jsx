@@ -48,20 +48,14 @@ export default function StopResults({ periodId, stopMeta, periodMeta }) {
 
   function detail(trip) {
     if (trip.position === 1) return t("stopStartsHere");
-    const start = t("stopLeavesFrom").replace("{start}", trip.startLabel);
-    return `${start} · ${t("stopPosition").replace("{n}", trip.position)}`;
+    return t("stopLeavesAt").replace("{start}", trip.startLabel).replace("{time}", trip.departTime);
   }
 
   // Explain what the times mean. When every bus starts here, say so once
-  // instead of "Starts here" on every row. Off campus, a From Campus time is
-  // always when the bus left campus.
+  // instead of "Starts here" on every row; otherwise warn that the times at
+  // this stop are estimates.
   const allStartHere = trips.every((trip) => trip.position === 1);
-  const allFromCampus = trips.every((trip) => trip.direction === "fromCampus");
-  const hint = allStartHere
-    ? t("stopHintStartsHere")
-    : allFromCampus && !stopMeta.campus
-      ? t("stopHintFrom")
-      : t("stopHintTo");
+  const hint = allStartHere ? t("stopHintStartsHere") : t("stopHintEta");
 
   // When every bus here goes the same way, or is on the same route(s), say
   // that once under the heading instead of on every row.
@@ -112,6 +106,7 @@ export default function StopResults({ periodId, stopMeta, periodMeta }) {
                   }}>
                   <span className="stop-trip-top">
                     <span className="stop-trip-time">{trip.time}</span>
+                    {trip.estimated && <span className="eta-tag">{t("estShort")}</span>}
                     {trip.tag && <span className="note"> ({trip.tag})</span>}
                     {isNext && <span className="next-badge">{countdown(trip.minutes)}</span>}
                   </span>

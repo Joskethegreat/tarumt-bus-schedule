@@ -823,6 +823,19 @@ select:has(option[value=""]:checked) {
   gap: 4px;
 }
 
+/* "est." beside a time that was worked out, not taken from the timetable */
+.eta-tag {
+  margin-left: 6px;
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: var(--tab-bg);
+  color: var(--t3);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  vertical-align: 2px;
+}
+
 /* To Campus / From Campus on a stop's bus list */
 .dir-chip {
   padding: 1px 8px;

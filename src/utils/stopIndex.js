@@ -9,12 +9,51 @@
 //   Residency", "LRT") means that trip starts at that stop, so stops before it
 //   aren't served. Any other note ("MU/PV10") is shown as a tag.
 // - Times are when the trip leaves its first stop (see the FAQ). There are no
-//   per-stop times in the data, so the view says which stop the time is for.
+//   per-stop times in the data, so the time at later stops is an estimate
+//   built from typical Google Maps driving times (data/legTimes.js).
 
 import { schedules } from "../data/schedules";
 import { routes } from "../data/routes";
 import { stops } from "../data/stops";
-import { parseTime } from "./today";
+import { locations } from "../data/locations";
+import { legTimes } from "../data/legTimes";
+import { legKey } from "./routeLegs";
+import { parseTime, formatTime } from "./today";
+
+// Estimating when a bus reaches a stop: Google's typical driving time for
+// each leg, made a bit slower for a bus, plus a short stop at each stop on the
+// way. Both numbers are guesses; adjust them if real buses run consistently
+// earlier or later than the estimates.
+const BUS_FACTOR = 1.2; // buses take ~20% longer than the cars Google times
+const STOP_SECONDS = 30; // time spent at each stop the bus passes on the way
+
+// Which legTimes column to use for a leg starting at this time of day
+// (minutes after midnight): 07:45, 12:30, 17:30 or 20:30 traffic.
+function trafficSlot(minutes) {
+  if (minutes < 10 * 60) return 0;
+  if (minutes < 15 * 60 + 30) return 1;
+  if (minutes < 19 * 60 + 15) return 2;
+  return 3;
+}
+
+// Estimated minutes after midnight when a trip leaving sequence[from] at
+// `departure` reaches sequence[to]; null if a leg has no travel time yet.
+function estimateArrival(sequence, from, to, departure) {
+  const points = sequence
+    .slice(from, to + 1)
+    .map((s) => locations[s.name])
+    .filter(Boolean);
+  let seconds = departure * 60;
+  for (let i = 1; i < points.length; i++) {
+    const [a, b] = [points[i - 1], points[i]];
+    if (a.lat === b.lat && a.lng === b.lng) continue;
+    const times = legTimes[legKey(a, b)];
+    if (!times) return null;
+    seconds += times[trafficSlot(seconds / 60)] * BUS_FACTOR;
+  }
+  seconds += Math.max(to - from - 1, 0) * STOP_SECONDS;
+  return Math.round(seconds / 60);
+}
 
 const normalize = (name) => name.toLowerCase().replace(/\s+/g, " ").replace(/\s*\(\s*/g, "(").trim();
 
@@ -115,11 +154,17 @@ export function tripsAtStop({ periodId, direction, dayGroup, stopId }) {
         continue;
       }
       const start = sequence[startIndex];
+      const departure = parseTime(entry.time);
+      // Later stops get an estimated time; the first stop's time is the timetable's.
+      const arrival =
+        index > startIndex && departure !== null ? estimateArrival(sequence, startIndex, index, departure) : null;
       trips.set(key, {
         key,
         direction: dir,
-        time: entry.time,
-        minutes: parseTime(entry.time),
+        departTime: entry.time, // when the bus leaves its first stop (timetable)
+        time: arrival !== null ? formatTime(arrival) : entry.time, // at this stop
+        minutes: arrival ?? departure, // at this stop, for sorting and "next bus"
+        estimated: arrival !== null,
         routes: [{ id: routeId, label: routeLabel.get(routeId) ?? routeId }],
         note, // full stop order, for the map
         focusStep: index + 1, // this stop's position in `note`, for the map
