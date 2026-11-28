@@ -866,39 +866,85 @@ select:has(option[value=""]:checked) {
   }
 }
 
-/* ---- Filter menu (Search by: Route / Stop): small, left-aligned, not a main field ---- */
-.mode-filter {
-  position: relative;
+/* ---- Schedule / Stations — both choices always visible, same look as the day tabs ---- */
+.mode-switch {
   display: flex;
-  justify-content: flex-start;
-  margin: 0 0 16px;
-  padding-bottom: 8px;
-  border-bottom: 1px solid var(--divider);
+  gap: 3px;
+  margin: 0 0 18px;
+  padding: 4px;
+  border-radius: 14px;
+  background: var(--tab-bg);
 }
 
-.filter-btn {
-  display: inline-flex;
+.mode-option {
+  flex: 1;
+  min-width: 0;
+  display: flex;
   align-items: center;
-  gap: 6px;
-  min-height: 36px;
-  padding: 0 10px;
+  justify-content: center;
+  gap: 10px;
+  min-height: 56px;
+  padding: 8px 10px;
   border: none;
-  border-radius: 8px;
-  background: none;
+  border-radius: 11px;
+  background: transparent;
   font: inherit;
-  font-size: 0.9rem;
-  font-weight: 600;
-  color: var(--t2);
+  color: var(--tab-text);
+  text-align: left;
   cursor: pointer;
-  transition: background-color 150ms ease;
+  opacity: 0.75;
+  transition: background-color 150ms ease, box-shadow 150ms ease, opacity 150ms ease;
 }
 
-.filter-btn:hover,
-.filter-btn.open {
-  background: var(--chip-bg);
+.mode-option svg {
+  flex-shrink: 0;
 }
 
-.filter-btn:focus-visible,
+@media (hover: hover) {
+  .mode-option:not(.active):hover {
+    opacity: 1;
+    background: var(--tab-disabled-bg);
+  }
+}
+
+.mode-option.active {
+  opacity: 1;
+  background: var(--field-bg);
+  color: var(--ink);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12), 0 1px 1px rgba(0, 0, 0, 0.04);
+}
+
+/* Dark fields share the panel colour, so lift the chosen side a step. */
+:root[data-theme="dark"] .mode-option.active {
+  background: var(--field-hi);
+}
+
+.mode-option.active svg {
+  color: var(--blue);
+}
+
+.mode-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.2;
+}
+
+.mode-label {
+  font-size: 0.98rem;
+  font-weight: 600;
+}
+
+.mode-hint {
+  font-size: 0.78rem;
+  color: var(--t3);
+}
+
+.mode-option.active .mode-hint {
+  color: var(--ink-2);
+}
+
+.mode-option:focus-visible,
 .filter-option:focus-visible {
   outline: 2px solid var(--blue);
   outline-offset: 1px;

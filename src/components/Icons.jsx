@@ -18,11 +18,24 @@ function Icon({ size = 20, children }) {
   );
 }
 
-// Funnel: the "search by" filter above the form.
-export function FilterIcon(props) {
+// Bus front: the "Schedule" option.
+export function BusIcon(props) {
   return (
     <Icon {...props}>
-      <path d="M3 5h18l-7 8.5V19l-4 2v-7.5L3 5z" />
+      <rect x="4" y="3" width="16" height="15" rx="3" />
+      <path d="M4 11h16M8 18v3M16 18v3" />
+      <circle cx="8" cy="14.5" r="0.6" fill="currentColor" />
+      <circle cx="16" cy="14.5" r="0.6" fill="currentColor" />
+    </Icon>
+  );
+}
+
+// Outlined map pin: the "Stations" option.
+export function StopIcon(props) {
+  return (
+    <Icon {...props}>
+      <path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z" />
+      <circle cx="12" cy="9.5" r="2.5" />
     </Icon>
   );
 }

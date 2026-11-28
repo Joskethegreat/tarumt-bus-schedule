@@ -26,7 +26,10 @@ import heroArt from "./assets/hero-students.webp";
 const ROUTE_KEY = "tarumt-bus-last-route";
 // Saved by older versions, when To / From Campus had to be picked; now removed.
 const OLD_DIRECTION_KEY = "tarumt-bus-last-direction";
-const MODE_KEY = "tarumt-bus-mode";
+// Saved by older versions, when Schedule was the default; dropped so everyone
+// starts on Stations once, then their own choice is remembered.
+const OLD_MODE_KEY = "tarumt-bus-mode";
+const MODE_KEY = "tarumt-bus-mode-v2";
 const STOP_KEY = "tarumt-bus-last-stop";
 const TO_KEY = "tarumt-bus-last-to";
 
@@ -77,7 +80,7 @@ function App() {
     const to = hasLink ? linked.to : readSaved(TO_KEY, stopOptions.map((s) => s.id));
     return pairOk(periodId, stopId, to) ? to : "";
   });
-  const [mode, setMode] = useState(() => (hasLink ? "stop" : readSaved(MODE_KEY, ["route", "stop"]) || "route"));
+  const [mode, setMode] = useState(() => (hasLink ? "stop" : readSaved(MODE_KEY, ["route", "stop"]) || "stop"));
   const [visits, setVisits] = useState(null);
 
   useEffect(() => {
@@ -88,6 +91,7 @@ function App() {
     try {
       localStorage.setItem(ROUTE_KEY, routeId);
       localStorage.removeItem(OLD_DIRECTION_KEY);
+      localStorage.removeItem(OLD_MODE_KEY);
       localStorage.setItem(MODE_KEY, mode);
       localStorage.setItem(STOP_KEY, stopId);
       localStorage.setItem(TO_KEY, toStopId);

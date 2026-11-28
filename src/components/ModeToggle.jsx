@@ -1,98 +1,57 @@
-// A small "Search by: Route / Stop" menu button for switching between finding buses by route
-// (pick a route, see its timetable) and by stop (pick stops, see the buses
-// between them). Kept low-key, like a results filter, so the fields below
-// stay the focus. Behaves like a menu: Escape or a tap outside closes it,
-// arrow keys move between the options.
+// "Search by" switch: two side-by-side buttons, Stations (pick stops, see the
+// buses between them) and Schedule (pick a route, see its timetable). Both choices stay visible so students know stop search exists.
+// Works as a radio group: Left / Right (or Up / Down) arrows move between them.
 // Props:
 //  - value: "route" or "stop"
 //  - onChange: called with the new mode
 
-import { useState, useEffect, useRef } from "react";
+import { useRef } from "react";
 import { useLanguage } from "../context/LanguageContext";
-import { FilterIcon, CheckIcon } from "./Icons";
+import { BusIcon, StopIcon } from "./Icons";
 
-const MODES = ["route", "stop"];
+// Stations first: it is the default and the one students used to miss.
+const MODES = [
+  { id: "stop", Icon: StopIcon, label: "byStop", hint: "byStopHint" },
+  { id: "route", Icon: BusIcon, label: "byRoute", hint: "byRouteHint" },
+];
 
 export default function ModeToggle({ value, onChange }) {
   const { t } = useLanguage();
-  const [open, setOpen] = useState(false);
-  const rootRef = useRef(null);
-  const buttonRef = useRef(null);
-  const itemRefs = useRef([]);
-  const labels = { route: t("byRoute"), stop: t("byStop") };
+  const refs = useRef([]);
 
-  // While open: focus the chosen option, close on Escape or a tap outside.
-  useEffect(() => {
-    if (!open) return;
-    itemRefs.current[Math.max(MODES.indexOf(value), 0)]?.focus();
-    const onKey = (e) => {
-      if (e.key === "Escape") {
-        setOpen(false);
-        buttonRef.current?.focus();
-      }
-    };
-    const onDown = (e) => {
-      if (!rootRef.current?.contains(e.target)) setOpen(false);
-    };
-    window.addEventListener("keydown", onKey);
-    window.addEventListener("pointerdown", onDown);
-    return () => {
-      window.removeEventListener("keydown", onKey);
-      window.removeEventListener("pointerdown", onDown);
-    };
-  }, [open, value]);
-
-  function choose(mode) {
-    onChange(mode);
-    setOpen(false);
-    buttonRef.current?.focus();
-  }
-
-  // Up / Down move between the options, wrapping around.
-  function onItemKey(e, index) {
-    if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
+  function onKey(e, index) {
+    const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+    if (!step) return;
     e.preventDefault();
-    const next = (index + (e.key === "ArrowDown" ? 1 : -1) + MODES.length) % MODES.length;
-    itemRefs.current[next]?.focus();
+    const next = (index + step + MODES.length) % MODES.length;
+    onChange(MODES[next].id);
+    refs.current[next]?.focus();
   }
 
   return (
-    <div className="mode-filter" ref={rootRef}>
-      <button
-        type="button"
-        ref={buttonRef}
-        className={open ? "filter-btn open" : "filter-btn"}
-        aria-haspopup="menu"
-        aria-expanded={open}
-        aria-controls="mode-menu"
-        onClick={() => setOpen((o) => !o)}
-      >
-        <FilterIcon size={16} />
-        {t("viewBy")}: {labels[value]}
-      </button>
-
-      {open && (
-        <div className="filter-menu" id="mode-menu" role="menu" aria-label={t("viewBy")}>
-          {MODES.map((mode, index) => {
-            const selected = mode === value;
-            return (
-              <button
-                key={mode}
-                type="button"
-                role="menuitemradio"
-                aria-checked={selected}
-                ref={(el) => (itemRefs.current[index] = el)}
-                className={selected ? "filter-option selected" : "filter-option"}
-                onClick={() => choose(mode)}
-                onKeyDown={(e) => onItemKey(e, index)}
-              >
-                <span className="filter-check">{selected && <CheckIcon size={16} />}</span>
-                {labels[mode]}
-              </button>
-            );
-          })}
-        </div>
-      )}
+    <div className="mode-switch" role="radiogroup" aria-label={t("viewBy")}>
+      {MODES.map(({ id, Icon, label, hint }, index) => {
+        const selected = id === value;
+        return (
+          <button
+            key={id}
+            type="button"
+            role="radio"
+            aria-checked={selected}
+            tabIndex={selected ? 0 : -1}
+            ref={(el) => (refs.current[index] = el)}
+            className={selected ? "mode-option active" : "mode-option"}
+            onClick={() => onChange(id)}
+            onKeyDown={(e) => onKey(e, index)}
+          >
+            <Icon size={20} />
+            <span className="mode-text">
+              <span className="mode-label">{t(label)}</span>
+              <span className="mode-hint">{t(hint)}</span>
+            </span>
+          </button>
+        );
+      })}
     </div>
   );
 }
