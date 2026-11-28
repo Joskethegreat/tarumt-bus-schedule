@@ -847,10 +847,11 @@ select:has(option[value=""]:checked) {
   border-radius: 4px;
 }
 
-/* Pick-up → drop-off on a stop-to-stop row */
-.ride-arrow {
-  margin: 0 6px;
-  color: var(--t3);
+/* "Arrives ~2:45 PM · 25 min ride" under a pick-up time */
+.stop-trip-arrive {
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--t2);
 }
 
 /* "est." beside a time that was worked out, not taken from the timetable */

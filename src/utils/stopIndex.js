@@ -70,6 +70,11 @@ export function findStop(id) {
   return stopsById.get(id);
 }
 
+// "Bus Stop 4(CITC)" -> "Bus Stop 4 (CITC)" (timetable names, tidied for display).
+function prettyName(name) {
+  return name.replace(/\s*\(/, " (");
+}
+
 // A route note ("A > B > C") rather than a time or a "Prayer break" row.
 export function isRouteNote(entry) {
   return !entry.time && entry.note && entry.note !== "Prayer break";
@@ -197,9 +202,12 @@ export function tripsBetween({ periodId, dayGroup, fromId, toId }) {
     // Where you get on (or, with only a drop-off stop, where you get off).
     const boardIndex = fromId ? sequence.findIndex((s, i) => i >= startIndex && s.stop?.id === fromId) : -1;
     if (fromId && boardIndex === -1) continue;
-    const alightIndex = toId
-      ? sequence.findIndex((s, i) => i > (fromId ? boardIndex : startIndex) && s.stop?.id === toId)
-      : -1;
+    // The drop-off must come after the pick-up (or the first stop), past any
+    // run of the same stop: "Bus Stop 4 > Bus Stop 3 > Bus Stop 1" is all
+    // Main Campus, so a bus leaving it only "reaches" it at the end of its loop.
+    let after = fromId ? boardIndex : startIndex;
+    while (sequence[after + 1]?.stop && sequence[after + 1].stop === sequence[after].stop) after++;
+    const alightIndex = toId ? sequence.findIndex((s, i) => i > after && s.stop?.id === toId) : -1;
     if (toId && alightIndex === -1) continue;
     const index = fromId ? boardIndex : alightIndex; // "this stop" for a single-stop view
 
@@ -227,6 +235,8 @@ export function tripsBetween({ periodId, dayGroup, fromId, toId }) {
       estimated: arrival !== null,
       // With a pick-up and drop-off: estimated time at the drop-off and ride length.
       dropOffTime: dropOff !== null ? formatTime(dropOff) : null,
+      // For a stop that groups several bus stops: which one this bus uses here.
+      boardAt: sequence[index].stop?.group ? prettyName(sequence[index].name) : null,
       rideMinutes: dropOff !== null && minutes !== null ? dropOff - minutes : null,
       routes: [{ id: routeId, label: routeLabel.get(routeId) ?? routeId }],
       note, // full stop order, for the map

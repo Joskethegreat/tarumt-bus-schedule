@@ -50,12 +50,11 @@ export default function StopResults({ periodId, fromMeta, toMeta, periodMeta }) 
   }
 
   function detail(trip) {
-    const where =
-      trip.position === 1
-        ? t("stopStartsHere")
-        : t("stopLeavesAt").replace("{start}", trip.startLabel).replace("{time}", trip.departTime);
-    if (!isPair || trip.rideMinutes === null) return where;
-    return `${t("rideMinutes").replace("{m}", trip.rideMinutes)} · ${where}`;
+    if (trip.position > 1) {
+      return t("stopLeavesAt").replace("{start}", trip.startLabel).replace("{time}", trip.departTime);
+    }
+    // Starts here: for a grouped stop (Main Campus), say which bus stop.
+    return trip.boardAt ? t("stopBoardAt").replace("{stop}", trip.boardAt) : t("stopStartsHere");
   }
 
   // Explain what the times mean. When every bus starts here, say so once
@@ -118,23 +117,19 @@ export default function StopResults({ periodId, fromMeta, toMeta, periodMeta }) 
                   }}>
                   <span className="stop-trip-top">
                     <span className="stop-trip-time">{trip.time}</span>
-                    {/* With a drop-off stop: "7:35 AM → 7:54 AM", one "est." for the pair */}
-                    {trip.dropOffTime && (
-                      <>
-                        <span className="ride-arrow" aria-hidden="true">
-                          →
-                        </span>
-                        <span className="stop-trip-time">{trip.dropOffTime}</span>
-                      </>
-                    )}
-                    {(trip.estimated || trip.dropOffTime) && <span className="eta-tag">{t("estShort")}</span>}
+                    {trip.estimated && <span className="eta-tag">{t("estShort")}</span>}
                     {trip.tag && <span className="note"> ({trip.tag})</span>}
                     {isNext && <span className="next-badge">{countdown(trip.minutes)}</span>}
                   </span>
                   {!(sharedDirection && sharedRoutes) && (
                     <Chips direction={sharedDirection ? null : trip.direction} routes={sharedRoutes ? null : trip.routes} />
                   )}
-                  {!allStartHere && <span className="stop-trip-detail">{detail(trip)}</span>}
+                  {trip.dropOffTime && (
+                    <span className="stop-trip-arrive">
+                      {t("arrivesAt").replace("{time}", trip.dropOffTime).replace("{m}", trip.rideMinutes)}
+                    </span>
+                  )}
+                  {(!allStartHere || trip.boardAt) && <span className="stop-trip-detail">{detail(trip)}</span>}
                 </button>
               </li>
             );

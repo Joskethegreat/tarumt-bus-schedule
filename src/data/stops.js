@@ -16,9 +16,10 @@
 //   Google had no single matching place (junctions, roadside stops).
 // - image: photo for the stop card. All stops use the same placeholder for
 //   now; import a photo and set it here to replace it.
-// - campus: stops on campus. The stop view words its heading differently for
-//   these ("From Campus buses at Bus Stop 3"), since "to campus from campus"
-//   wouldn't make sense.
+// - campus: stops on campus.
+// - group: one stop in the picker that covers several nearby bus stops (the
+//   aliases). Rows then say which of them the bus leaves from ("Board at
+//   Bus Stop 4 (CITC)"), since that is where to wait.
 //
 // When a new schedule adds a stop name that isn't listed here, the dev
 // console warns about it (see utils/stopIndex.js). Add it as an alias or a new stop.
@@ -36,8 +37,6 @@ export const areas = [
   { id: "setapak", label: "Setapak" },
 ];
 
-// The three CITC bus stops sit together outside the Cyber Centre.
-const citc = { name: "TAR UMT Cyber Centre (CITC)", lat: 3.2139482, lng: 101.7265786 };
 
 const list = [
   // Wangsa Maju
@@ -183,22 +182,28 @@ const list = [
   },
 
   // On campus. From Campus buses start here, so these give exact departure times.
+  // The CITC bus stops (1, 3, 4), Arena and the "TARUMT" stop are all on the
+  // main campus within ~250 m of each other, so they are one stop here; East
+  // Campus (Gate 7) is a separate gate ~600 m away and stays on its own.
   {
-    id: "citc-1",
-    label: "Bus Stop 1 (CITC)",
+    id: "main-campus",
+    label: "Main Campus (CITC & Arena)",
     area: "campus",
     campus: true,
-    aliases: ["Bus Stop 1(CITC)", "Bus Stop 1/2(CITC)", "Bus Stop 1"],
-    place: citc,
-  },
-  { id: "citc-3", label: "Bus Stop 3 (CITC)", area: "campus", campus: true, aliases: ["Bus Stop 3(CITC)", "Bus Stop 3", "CITC"], place: citc },
-  { id: "citc-4", label: "Bus Stop 4 (CITC)", area: "campus", campus: true, aliases: ["Bus Stop 4(CITC)", "Bus Stop 4"], place: citc },
-  {
-    id: "arena",
-    label: "Arena",
-    area: "campus",
-    campus: true,
-    place: { name: "TAR UMT Arena", lat: 3.215407, lng: 101.7282003 },
+    group: true,
+    aliases: [
+      "Bus Stop 1(CITC)",
+      "Bus Stop 1/2(CITC)",
+      "Bus Stop 1",
+      "Bus Stop 3(CITC)",
+      "Bus Stop 3",
+      "Bus Stop 4(CITC)",
+      "Bus Stop 4",
+      "CITC",
+      "Arena",
+      "TARUMT",
+    ],
+    place: { name: "TAR UMT Cyber Centre (CITC)", lat: 3.2139482, lng: 101.7265786 },
   },
   {
     id: "east-campus",
@@ -208,7 +213,6 @@ const list = [
     aliases: ["East Campus(Gate 7)", "East Campus", "Gate 7 TAR UMT", "Gate 7 East Campus"],
     place: { name: "TAR UMT East Campus Gate 7", lat: 3.2156889, lng: 101.7329539 },
   },
-  { id: "tarumt", label: "TARUMT (Main Campus)", area: "campus", campus: true, aliases: ["TARUMT"] },
 ];
 
 export const stops = list.map((stop) => ({ image: placeholder, ...stop }));
