@@ -58,8 +58,8 @@ export default function StopResults({ periodId, stopMeta, periodMeta }) {
   const allStartHere = trips.every((trip) => trip.position === 1);
   const hint = allStartHere ? <p className="stop-hint">{t("stopHintStartsHere")}</p> : <EtaInfo />;
 
-  // When every bus here goes the same way, or is on the same route(s), say
-  // that once under the heading instead of on every row.
+  // When every bus here goes the same way, or is on the same route(s), leave
+  // that off the rows instead of repeating it on every one.
   const directions = new Set(trips.map((trip) => trip.direction));
   const sharedDirection = directions.size === 1 ? trips[0].direction : null;
   const routeSets = new Set(trips.map((trip) => trip.routes.map((r) => r.id).join("+")));
@@ -85,9 +85,9 @@ export default function StopResults({ periodId, stopMeta, periodMeta }) {
       )}
 
       <h3 className="stop-heading">{heading}</h3>
-      {trips.length > 0 && (sharedDirection || sharedRoutes) && (
-        <Chips direction={sharedDirection} routes={sharedRoutes} className="stop-shared-routes" />
-      )}
+      {/* Only the shared direction is repeated up here; a shared route is
+          left off (it's in the map title when a trip is opened). */}
+      {trips.length > 0 && sharedDirection && <Chips direction={sharedDirection} className="stop-shared-routes" />}
       {trips.length > 0 && hint}
 
       {trips.length === 0 ? (
