@@ -1,4 +1,4 @@
-// A small "Filter" menu button for switching between finding buses by route
+// A small "Search by: Route / Stop" menu button for switching between finding buses by route
 // (pick a route, see its timetable) and by stop (pick stops, see the buses
 // between them). Kept low-key, like a results filter, so the fields below
 // stay the focus. Behaves like a menu: Escape or a tap outside closes it,
@@ -67,15 +67,12 @@ export default function ModeToggle({ value, onChange }) {
         aria-controls="mode-menu"
         onClick={() => setOpen((o) => !o)}
       >
-        {t("filterLabel")}
         <FilterIcon size={16} />
+        {t("viewBy")}: {labels[value]}
       </button>
 
       {open && (
         <div className="filter-menu" id="mode-menu" role="menu" aria-label={t("viewBy")}>
-          <p className="filter-menu-heading" aria-hidden="true">
-            {t("viewBy")}
-          </p>
           {MODES.map((mode, index) => {
             const selected = mode === value;
             return (
