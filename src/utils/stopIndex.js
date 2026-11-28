@@ -53,7 +53,7 @@ function* lists(periodId) {
   }
 }
 
-// Off-campus stops that appear anywhere in this period, in stops.js order,
+// Stops that appear anywhere in this period, in stops.js order,
 // each with the (short) names of the routes that pass it: [{ ...stop, routes: ["Melati Utama", ...] }].
 export function stopsInPeriod(periodId) {
   const routesByStop = new Map();
@@ -61,7 +61,7 @@ export function stopsInPeriod(periodId) {
     for (const entry of list) {
       if (!isRouteNote(entry)) continue;
       for (const { stop } of parseNote(entry.note)) {
-        if (!stop || stop.campus) continue;
+        if (!stop) continue;
         if (!routesByStop.has(stop.id)) routesByStop.set(stop.id, new Set());
         routesByStop.get(stop.id).add(routeId);
       }

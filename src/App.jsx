@@ -88,6 +88,18 @@ function App() {
     window.history.replaceState(null, "", window.location.pathname + window.location.search + hash);
   }, [mode, stopId]);
 
+  // A stop link opened in a tab that already has the site open.
+  useEffect(() => {
+    const onHashChange = () => {
+      const id = stopFromHash();
+      if (!stopOptions.some((s) => s.id === id)) return;
+      setStopId(id);
+      setMode("stop");
+    };
+    window.addEventListener("hashchange", onHashChange);
+    return () => window.removeEventListener("hashchange", onHashChange);
+  }, [stopOptions]);
+
   // Look up the full objects for whichever ids are selected,
   // so ScheduleResults can display labels without re-searching.
   const routeMeta = routes.find((r) => r.id === routeId);

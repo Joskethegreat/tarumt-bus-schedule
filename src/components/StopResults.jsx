@@ -46,26 +46,34 @@ export default function StopResults({ periodId, stopMeta, direction, periodMeta 
   }
 
   function detail(trip) {
-    if (direction === "toCampus" && trip.position === 1) return t("stopStartsHere");
+    if (trip.position === 1) return t("stopStartsHere");
     const start = t("stopLeavesFrom").replace("{start}", trip.startLabel);
     return `${start} · ${t("stopPosition").replace("{n}", trip.position)}`;
   }
 
   // The "times are for the first stop" reminder only matters when some bus
   // reaches this stop after starting somewhere else.
-  const hint =
-    direction === "fromCampus"
+  // When every bus starts here, say so once instead of on every row.
+  // Off campus, a From Campus time is always when the bus left campus.
+  const allStartHere = trips.every((trip) => trip.position === 1);
+  const hint = allStartHere
+    ? t("stopHintStartsHere")
+    : direction === "fromCampus" && !stopMeta.campus
       ? t("stopHintFrom")
-      : trips.some((trip) => trip.position > 1)
-        ? t("stopHintTo")
-        : null;
+      : t("stopHintTo");
 
   // When every bus here is on the same route(s), name them once under the
   // heading instead of on every row.
   const routeSets = new Set(trips.map((trip) => trip.routes.map((r) => r.id).join("+")));
   const sharedRoutes = routeSets.size === 1 ? trips[0].routes : null;
 
-  const heading = t(direction === "toCampus" ? "stopHeadingTo" : "stopHeadingFrom").replace("{stop}", stopMeta.label);
+  // "Buses to campus from East Campus" reads oddly, so campus stops say
+  // "To Campus buses at East Campus" instead.
+  const heading = (
+    stopMeta.campus
+      ? t("stopHeadingCampus").replace("{type}", t(direction))
+      : t(direction === "toCampus" ? "stopHeadingTo" : "stopHeadingFrom")
+  ).replace("{stop}", stopMeta.label);
 
   return (
     <div className="results">
@@ -109,7 +117,7 @@ export default function StopResults({ periodId, stopMeta, direction, periodMeta 
                     {isNext && <span className="next-badge">{countdown(trip.minutes)}</span>}
                   </span>
                   {!sharedRoutes && <RouteChips routes={trip.routes} />}
-                  <span className="stop-trip-detail">{detail(trip)}</span>
+                  {!allStartHere && <span className="stop-trip-detail">{detail(trip)}</span>}
                 </button>
               </li>
             );
