@@ -726,58 +726,115 @@ select:has(option[value=""]:checked) {
   }
 }
 
-/* ---- Search by: Route | Stop — a small filter row, not a main field ---- */
+/* ---- Filter menu (Search by: Route / Stop): small, left-aligned, not a main field ---- */
 .mode-filter {
+  position: relative;
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  margin: 0 0 20px;
-  padding-bottom: 14px;
+  justify-content: flex-start;
+  margin: 0 0 16px;
+  padding-bottom: 8px;
   border-bottom: 1px solid var(--divider);
 }
 
-.mode-filter-label {
+.filter-btn {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  margin-right: 2px;
-  font-size: 0.85rem;
-  font-weight: 500;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 10px;
+  border: none;
+  border-radius: 8px;
+  background: none;
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--t2);
+  cursor: pointer;
+  transition: background-color 150ms ease;
+}
+
+.filter-btn:hover,
+.filter-btn.open {
+  background: var(--chip-bg);
+}
+
+.filter-btn:focus-visible,
+.filter-option:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 1px;
+}
+
+.filter-menu {
+  position: absolute;
+  top: calc(100% - 4px);
+  left: 0;
+  z-index: 50;
+  min-width: 200px;
+  padding: 6px;
+  border: 1px solid var(--hairline);
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+  text-align: left;
+  animation: filter-menu-in 120ms ease-out;
+}
+
+@keyframes filter-menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+.filter-menu-heading {
+  margin: 4px 10px 6px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
   color: var(--t3);
 }
 
-.mode-chip {
-  min-height: 34px;
-  padding: 0 14px;
-  border: 1px solid var(--hairline);
-  border-radius: 999px;
-  background: transparent;
+.filter-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 12px 0 8px;
+  border: none;
+  border-radius: 8px;
+  background: none;
   font: inherit;
-  font-size: 0.85rem;
-  font-weight: 500;
-  color: var(--t2);
+  font-size: 0.95rem;
+  color: var(--ink);
+  text-align: left;
   cursor: pointer;
-  transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
 }
 
 @media (hover: hover) {
-  .mode-chip:not(.active):hover {
+  .filter-option:hover {
     background: var(--tab-bg);
   }
 }
 
-.mode-chip.active {
-  border-color: transparent;
+.filter-option.selected {
   background: var(--chip-bg);
-  color: var(--chip-text);
   font-weight: 600;
 }
 
-.mode-chip:focus-visible {
-  outline: 2px solid var(--blue);
-  outline-offset: 2px;
+.filter-check {
+  display: inline-flex;
+  width: 18px;
+  color: var(--chip-text);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .filter-menu {
+    animation: none;
+  }
 }
 
 /* ---- By stop results ---- */

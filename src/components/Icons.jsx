@@ -27,6 +27,14 @@ export function FilterIcon(props) {
   );
 }
 
+export function CheckIcon(props) {
+  return (
+    <Icon {...props}>
+      <path d="M5 12.5 10 17l9-10" />
+    </Icon>
+  );
+}
+
 export function HelpIcon(props) {
   return (
     <Icon {...props}>

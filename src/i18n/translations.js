@@ -38,6 +38,7 @@ export const translations = {
     savePdf: "Save as PDF",
     savePdfSaving: "Saving...",
 
+    filterLabel: "Filter",
     viewBy: "Search by",
     byRoute: "Route",
     byStop: "Stop",
@@ -177,6 +178,7 @@ export const translations = {
     savePdf: "Simpan sebagai PDF",
     savePdfSaving: "Menyimpan...",
 
+    filterLabel: "Tapis",
     viewBy: "Cari ikut",
     byRoute: "Laluan",
     byStop: "Perhentian",
@@ -315,6 +317,7 @@ export const translations = {
     savePdf: "保存为 PDF",
     savePdfSaving: "保存中...",
 
+    filterLabel: "筛选",
     viewBy: "查询方式",
     byRoute: "路线",
     byStop: "车站",
