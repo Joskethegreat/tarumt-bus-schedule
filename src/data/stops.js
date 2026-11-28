@@ -14,8 +14,9 @@
 //   building's own position; the map pins in locations.js mark where the bus
 //   actually stops, so the two can differ by up to ~200 m. Left out where
 //   Google had no single matching place (junctions, roadside stops).
-// - image: photo for the stop card. All stops use the same placeholder for
-//   now; import a photo and set it here to replace it.
+// - image: photo for the stop card. Only Main Campus has one so far; stops
+//   without one show a "No image" placeholder. To add one, import the photo
+//   at the top and set `image` on that stop.
 // - campus: stops on campus.
 // - group: one stop in the picker that covers several nearby bus stops (the
 //   aliases). Rows then say which of them the bus leaves from ("Board at
@@ -24,7 +25,7 @@
 // When a new schedule adds a stop name that isn't listed here, the dev
 // console warns about it (see utils/stopIndex.js). Add it as an alias or a new stop.
 
-import placeholder from "../assets/stop-placeholder.webp";
+import mainCampusPhoto from "../assets/stop-placeholder.webp";
 
 // Picker groups, in the order they're shown. Names come from the
 // neighbourhood Google Maps gives for the stops in each group.
@@ -191,6 +192,7 @@ const list = [
     area: "campus",
     campus: true,
     group: true,
+    image: mainCampusPhoto,
     aliases: [
       "Bus Stop 1(CITC)",
       "Bus Stop 1/2(CITC)",
@@ -215,4 +217,4 @@ const list = [
   },
 ];
 
-export const stops = list.map((stop) => ({ image: placeholder, ...stop }));
+export const stops = list.map((stop) => ({ image: null, ...stop }));

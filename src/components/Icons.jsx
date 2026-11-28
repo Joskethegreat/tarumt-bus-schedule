@@ -35,6 +35,17 @@ export function CheckIcon(props) {
   );
 }
 
+// Picture frame with a slash: a stop with no photo yet.
+export function NoImageIcon(props) {
+  return (
+    <Icon {...props}>
+      <path d="M3 3l18 18" />
+      <path d="M10.4 5H19a2 2 0 0 1 2 2v8.6M21 19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7c0-.7.4-1.3.9-1.7" />
+      <path d="m3 16 4.5-4.5L11 15M14.5 11.5 16 10l5 5" />
+    </Icon>
+  );
+}
+
 export function HelpIcon(props) {
   return (
     <Icon {...props}>

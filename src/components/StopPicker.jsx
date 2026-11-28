@@ -14,6 +14,7 @@ import { useState, useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import { areas } from "../data/stops";
 import { useLanguage } from "../context/LanguageContext";
+import { NoImageIcon } from "./Icons";
 import "../styles/StopPicker.css";
 
 const areaLabel = new Map(areas.map((a) => [a.id, a.label]));
@@ -47,7 +48,13 @@ export default function StopPicker({ id, label, placeholder, title, note, stops,
       >
         {selected ? (
           <>
-            <img className="stop-trigger-thumb" src={selected.image} alt="" />
+            {selected.image ? (
+              <img className="stop-trigger-thumb" src={selected.image} alt="" />
+            ) : (
+              <span className="stop-trigger-thumb no-image" aria-hidden="true">
+                <NoImageIcon size={18} />
+              </span>
+            )}
             <span className="stop-trigger-text">
               <span className="stop-trigger-name">{selected.label}</span>
               <span className="stop-trigger-area">{areaLabel.get(selected.area)}</span>
@@ -199,7 +206,14 @@ function StopSheet({ title, note, stops, value, onPick, onClose }) {
                       onClick={() => onPick(stop.id)}
                     >
                       <span className="stop-card-photo">
-                        <img src={stop.image} alt="" loading="lazy" decoding="async" />
+                        {stop.image ? (
+                          <img src={stop.image} alt="" loading="lazy" decoding="async" />
+                        ) : (
+                          <span className="stop-card-no-image">
+                            <NoImageIcon size={22} />
+                            {t("noImage")}
+                          </span>
+                        )}
                         {isSelected && (
                           <span className="stop-card-check" aria-hidden="true">
                             <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">

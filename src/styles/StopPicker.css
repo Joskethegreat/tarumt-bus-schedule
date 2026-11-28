@@ -404,3 +404,25 @@
   font-size: 0.82rem;
   line-height: 1.35;
 }
+
+/* Stops without a photo yet */
+.stop-card-no-image {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  color: var(--t3);
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+.stop-trigger-thumb.no-image {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--surface-2);
+  color: var(--t3);
+}
