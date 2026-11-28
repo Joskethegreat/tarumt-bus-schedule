@@ -1,27 +1,36 @@
-.disclaimer-btn {
+/* Circled "i" sitting at the top right of "Bus Schedule" like a footnote mark */
+.disclaimer-icon {
   display: inline-flex;
   align-items: center;
-  min-height: 28px;
-  margin: 4px 0 0;
-  padding: 0 12px;
-  border: 1px solid var(--danger);
-  border-radius: 14px;
-  background: transparent;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  margin-left: 1px;
+  /* Takes no room on the line, like a footnote mark: the title wraps as if the
+     icon weren't there, so on small phones it never drops onto a line of its own. */
+  margin-right: -25px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: none;
   color: var(--danger);
-  font-size: 0.75rem;
-  font-weight: 600;
+  vertical-align: top;
   cursor: pointer;
   transition: transform 100ms ease-out;
 }
 
 /* After the first read it greys out (still tappable to read again) */
-.disclaimer-btn.seen {
-  border-color: var(--t3);
+.disclaimer-icon.seen {
   color: var(--t3);
 }
 
-.disclaimer-btn:active {
-  transform: scale(0.94);
+.disclaimer-icon:active {
+  transform: scale(0.9);
+}
+
+.disclaimer-icon:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 1px;
 }
 
 .disclaimer-overlay {
@@ -60,7 +69,25 @@
   color: var(--ink);
 }
 
+/* Link to the official TARUMT schedule, between the text and "Got it" */
+.disclaimer-link {
+  display: inline-block;
+  margin: -6px 0 16px;
+  padding: 6px 4px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--link);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.disclaimer-link:hover {
+  color: var(--link-hover);
+}
+
 .disclaimer-close {
+  display: block;
+  margin: 0 auto;
   min-height: 40px;
   padding: 0 24px;
   border: none;

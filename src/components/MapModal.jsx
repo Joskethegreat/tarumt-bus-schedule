@@ -7,6 +7,7 @@ import "../styles/MapModal.css";
 import { DirectionsIcon } from "./Icons";
 import { useLanguage } from "../context/LanguageContext";
 import { legKey } from "../utils/routeLegs";
+import { findStopByName } from "../utils/stopIndex";
 
 const IS_ANDROID = typeof navigator !== "undefined" && /Android/i.test(navigator.userAgent);
 
@@ -129,7 +130,12 @@ export default function MapModal({ isOpen, onClose, note, subtitle, focusStep = 
       const location = locations[stop];
       if (location) {
         coordinates.push([location.lat, location.lng]);
-        validStops.push({ name: stop, step: index + 1, coords: location });
+        validStops.push({
+          name: stop,
+          step: index + 1,
+          coords: location,
+          image: findStopByName(stop)?.image ?? null,
+        });
       }
     });
 
@@ -342,6 +348,14 @@ export default function MapModal({ isOpen, onClose, note, subtitle, focusStep = 
                     <Popup closeButton={false}>
                       <div className="popup-content">
                         <strong>{t("stopLabel")} {steps}</strong>
+                        {/* Popup content only mounts when the popup opens, so the photo loads then. */}
+                        {stop.image && (
+                          <span className="popup-photo">
+                            <img src={stop.image} alt="" width="480" height="270" decoding="async" />
+                            {/* Google Street View capture: Google's credit must stay visible. */}
+                            <span className="photo-credit">© Google</span>
+                          </span>
+                        )}
                         <p>{stop.name}</p>
                         {IS_ANDROID ? (
                           // Android shows its own "Open with" prompt (Maps, Waze, ...) for geo: links.

@@ -14,9 +14,9 @@
 //   building's own position; the map pins in locations.js mark where the bus
 //   actually stops, so the two can differ by up to ~200 m. Left out where
 //   Google had no single matching place (junctions, roadside stops).
-// - image: photo for the stop card. Only Main Campus has one so far; stops
-//   without one show a "No image" placeholder. To add one, import the photo
-//   at the top and set `image` on that stop.
+// - image: photo for the stop card and the map popup. Stops without one show
+//   a "No image" placeholder (no photo in the map popup). To add one, save a
+//   480x270 WebP in assets/stops, import it at the top and set `image`.
 // - campus: stops on campus.
 // - group: one stop in the picker that covers several nearby bus stops (the
 //   aliases). Rows then say which of them the bus leaves from ("Board at
@@ -25,7 +25,20 @@
 // When a new schedule adds a stop name that isn't listed here, the dev
 // console warns about it (see utils/stopIndex.js). Add it as an alias or a new stop.
 
-import mainCampusPhoto from "../assets/stop-placeholder.webp";
+import mainCampusPhoto from "../assets/stops/main-campus.webp";
+import terataiPhoto from "../assets/stops/teratai.webp";
+import setapakCentralPhoto from "../assets/stops/setapak-central.webp";
+import nearSetapakCentralPhoto from "../assets/stops/near-setapak-central.webp";
+import pv128Photo from "../assets/stops/pv128.webp";
+import pv10Photo from "../assets/stops/pv10.webp";
+import pv12Photo from "../assets/stops/pv12.webp";
+import dkSuitesPhoto from "../assets/stops/dk-suites.webp";
+import lrtTamanMelatiPhoto from "../assets/stops/lrt-taman-melati.webp";
+import lrtWangsaMajuPhoto from "../assets/stops/lrt-wangsa-maju.webp";
+import metroviewPhoto from "../assets/stops/metroview.webp";
+import hospitalAtmPhoto from "../assets/stops/hospital-atm.webp";
+import wangsaMajuS2Photo from "../assets/stops/wangsa-maju-s2.webp";
+import eastCampusPhoto from "../assets/stops/east-campus.webp";
 
 // Picker groups, in the order they're shown. Names come from the
 // neighbourhood Google Maps gives for the stops in each group.
@@ -41,11 +54,12 @@ export const areas = [
 
 const list = [
   // Wangsa Maju
-  { id: "wangsa-maju-s2", label: "Wangsa Maju Section 2", area: "wangsa-maju" },
+  { id: "wangsa-maju-s2", label: "Wangsa Maju Section 2", area: "wangsa-maju", image: wangsaMajuS2Photo },
   {
     id: "hospital-atm",
     label: "Hospital ATM Tuanku Mizan",
     area: "wangsa-maju",
+    image: hospitalAtmPhoto,
     aliases: ["Hospital ATM Tunku Mizan"],
     place: { name: "Hospital Angkatan Tentera Tuanku Mizan", lat: 3.2098305, lng: 101.7382215 },
   },
@@ -53,6 +67,7 @@ const list = [
     id: "metroview",
     label: "Wangsa Metroview bus stop",
     area: "wangsa-maju",
+    image: metroviewPhoto,
     aliases: ["Metroview bus stop", "Bus Stop Metroview", "Perhentian Bas Wangsa Metroview"],
     place: { name: "Wangsa Metroview", lat: 3.2041975, lng: 101.7361963 },
   },
@@ -68,6 +83,7 @@ const list = [
     id: "lrt-wangsa-maju",
     label: "LRT Wangsa Maju",
     area: "desa-setapak",
+    image: lrtWangsaMajuPhoto,
     aliases: ["LRT"],
     place: { name: "LRT Wangsa Maju station", lat: 3.2057122, lng: 101.7319628 },
   },
@@ -85,6 +101,7 @@ const list = [
     id: "lrt-taman-melati",
     label: "Junction near LRT Taman Melati",
     area: "taman-melati",
+    image: lrtTamanMelatiPhoto,
     aliases: ["LRT Taman Melati"],
     place: { name: "LRT Taman Melati station", lat: 3.2195559, lng: 101.7218958 },
   },
@@ -100,6 +117,7 @@ const list = [
     id: "dk-suites",
     label: "DK Suites Apartment",
     area: "danau-kota",
+    image: dkSuitesPhoto,
     aliases: ["DK Suite Apartment", "DK Suites Apt", "DK Suite Apt"],
     place: { name: "Danau Kota Suite Apartments", lat: 3.2089163, lng: 101.7188186 },
   },
@@ -107,12 +125,14 @@ const list = [
     id: "pv10",
     label: "PV10",
     area: "danau-kota",
+    image: pv10Photo,
     place: { name: "PV10 Platinum Lake Condo", lat: 3.2037347, lng: 101.7150454 },
   },
   {
     id: "pv12",
     label: "PV12 (Mydin)",
     area: "danau-kota",
+    image: pv12Photo,
     aliases: ["PV12", "PV12 Mydin"],
     place: { name: "PV12 Platinum Lake Condominium", lat: 3.2064076, lng: 101.7171801 },
   },
@@ -127,6 +147,7 @@ const list = [
     id: "pv128",
     label: "PV128",
     area: "danau-kota",
+    image: pv128Photo,
     place: { name: "PV 128", lat: 3.2003577, lng: 101.7170966 },
   },
   {
@@ -140,12 +161,14 @@ const list = [
     id: "setapak-central",
     label: "Setapak Central",
     area: "danau-kota",
+    image: setapakCentralPhoto,
     place: { name: "KIPMall Setapak", lat: 3.2043282, lng: 101.7210854 },
   },
   {
     id: "near-setapak-central",
     label: "Stop near Setapak Central",
     area: "danau-kota",
+    image: nearSetapakCentralPhoto,
     aliases: ["Stop before Setapak Central"],
   },
   {
@@ -166,6 +189,7 @@ const list = [
     id: "teratai",
     label: "Teratai Residency",
     area: "setapak",
+    image: terataiPhoto,
     aliases: ["Teratai Residency Condo"],
     place: { name: "Residensi Teratai, Setapak", lat: 3.2006747, lng: 101.7114623 },
   },
@@ -211,6 +235,7 @@ const list = [
     id: "east-campus",
     label: "East Campus (Gate 7)",
     area: "campus",
+    image: eastCampusPhoto,
     campus: true,
     aliases: ["East Campus(Gate 7)", "East Campus", "Gate 7 TAR UMT", "Gate 7 East Campus"],
     place: { name: "TAR UMT East Campus Gate 7", lat: 3.2156889, lng: 101.7329539 },

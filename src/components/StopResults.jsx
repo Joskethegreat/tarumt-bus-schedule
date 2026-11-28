@@ -68,6 +68,9 @@ export default function StopResults({ periodId, fromMeta, toMeta, periodMeta }) 
   // that off the rows instead of repeating it on every one.
   const directions = new Set(trips.map((trip) => trip.direction));
   const sharedDirection = directions.size === 1 ? trips[0].direction : null;
+  // With both stops picked the heading already says which way (A → B), and the
+  // bus's own To / From Campus label can contradict it, so it's left off.
+  const showDirection = !isPair;
   const routeSets = new Set(trips.map((trip) => trip.routes.map((r) => r.id).join("+")));
   const sharedRoutes = routeSets.size === 1 ? trips[0].routes : null;
 
@@ -97,7 +100,7 @@ export default function StopResults({ periodId, fromMeta, toMeta, periodMeta }) 
       <h3 className="stop-heading">{heading}</h3>
       {/* Only the shared direction is repeated up here; a shared route is
           left off (it's in the map title when a trip is opened). */}
-      {trips.length > 0 && sharedDirection && <Chips direction={sharedDirection} className="stop-shared-routes" />}
+      {trips.length > 0 && showDirection && sharedDirection && <Chips direction={sharedDirection} className="stop-shared-routes" />}
       {trips.length > 0 && hint}
 
       {trips.length === 0 ? (
@@ -121,8 +124,11 @@ export default function StopResults({ periodId, fromMeta, toMeta, periodMeta }) 
                     {trip.tag && <span className="note"> ({trip.tag})</span>}
                     {isNext && <span className="next-badge">{countdown(trip.minutes)}</span>}
                   </span>
-                  {!(sharedDirection && sharedRoutes) && (
-                    <Chips direction={sharedDirection ? null : trip.direction} routes={sharedRoutes ? null : trip.routes} />
+                  {!((sharedDirection || !showDirection) && sharedRoutes) && (
+                    <Chips
+                      direction={showDirection && !sharedDirection ? trip.direction : null}
+                      routes={sharedRoutes ? null : trip.routes}
+                    />
                   )}
                   {trip.dropOffTime && (
                     <span className="stop-trip-arrive">
@@ -142,7 +148,7 @@ export default function StopResults({ periodId, fromMeta, toMeta, periodMeta }) 
         onClose={() => setMapOpen(false)}
         note={mapTrip?.note}
         focusStep={mapTrip?.focusStep ?? null}
-        subtitle={[mapTrip?.routes.map((r) => r.label).join(" + "), mapTrip && t(mapTrip.direction)].filter(Boolean).join(" · ")}
+        subtitle={[mapTrip?.routes.map((r) => r.label).join(" + "), showDirection && mapTrip && t(mapTrip.direction)].filter(Boolean).join(" · ")}
       />
     </div>
   );

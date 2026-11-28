@@ -1,13 +1,13 @@
-/* Wrapper anchors the panel under the top-bar button. */
+/* The panel anchors to the whole toolbar, so it lines up with its right edge. */
 .help {
-  position: relative;
+  position: static;
 }
 
 /* Drops down from its trigger in the top bar. */
 .help-panel.glass.glass {
   position: absolute;
   top: calc(100% + 8px);
-  right: -100px;
+  right: 0;
   width: min(340px, calc(100vw - 32px));
   max-height: calc(100vh - 90px);
   overflow-y: auto;

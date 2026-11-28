@@ -70,6 +70,11 @@ export function findStop(id) {
   return stopsById.get(id);
 }
 
+// The stop a timetable name ("Bus Stop 1(CITC)", "LRT") belongs to, if any.
+export function findStopByName(name) {
+  return byName.get(normalize(name));
+}
+
 // "Bus Stop 4(CITC)" -> "Bus Stop 4 (CITC)" (timetable names, tidied for display).
 function prettyName(name) {
   return name.replace(/\s*\(/, " (");

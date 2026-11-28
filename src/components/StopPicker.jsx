@@ -2,7 +2,8 @@
 // cards, grouped by area, with a search box on top. Used twice, for the
 // pick-up (From) and drop-off (To) stops.
 // Props:
-//  - id, label, placeholder: the field's id, label and empty text
+//  - id, label, placeholder: the field's id, label (shown small above the stop) and empty text
+//  - marker: "from" (hollow circle) or "to" (filled pin), linked by a dotted line
 //  - title: the sheet's heading
 //  - note: optional line under the search box (why the list is shorter)
 //  - stops: the stops to offer, from stopsInPeriod() (label, area, image, routes)
@@ -14,7 +15,7 @@ import { useState, useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import { areas } from "../data/stops";
 import { useLanguage } from "../context/LanguageContext";
-import { NoImageIcon } from "./Icons";
+import { NoImageIcon, PinIcon } from "./Icons";
 import "../styles/StopPicker.css";
 
 const areaLabel = new Map(areas.map((a) => [a.id, a.label]));
@@ -28,16 +29,17 @@ function searchText(stop) {
     .toLowerCase();
 }
 
-export default function StopPicker({ id, label, placeholder, title, note, stops, allStops, value, onChange, onClear }) {
+export default function StopPicker({ id, label, marker = "from", placeholder, title, note, stops, allStops, value, onChange, onClear }) {
   const { t } = useLanguage();
   const [open, setOpen] = useState(false);
   // The chosen stop may not be in a filtered list, so look it up in all stops.
   const selected = (allStops ?? stops).find((s) => s.id === value);
 
   return (
-    <div className="field stop-field">
-      <label htmlFor={id}>{label}</label>
-      <div className="stop-trigger-wrap">
+    <div className={`stop-row stop-row-${marker}`}>
+      <span className="stop-marker" aria-hidden="true">
+        {marker === "to" ? <PinIcon size={18} /> : <span className="stop-marker-dot" />}
+      </span>
       <button
         type="button"
         id={id}
@@ -46,22 +48,14 @@ export default function StopPicker({ id, label, placeholder, title, note, stops,
         aria-expanded={open}
         onClick={() => setOpen(true)}
       >
+        <span className="stop-trigger-label">{label}</span>
         {selected ? (
           <>
-            {selected.image ? (
-              <img className="stop-trigger-thumb" src={selected.image} alt="" />
-            ) : (
-              <span className="stop-trigger-thumb no-image" aria-hidden="true">
-                <NoImageIcon size={18} />
-              </span>
-            )}
-            <span className="stop-trigger-text">
-              <span className="stop-trigger-name">{selected.label}</span>
-              <span className="stop-trigger-area">{areaLabel.get(selected.area)}</span>
-            </span>
+            <span className="stop-trigger-name">{selected.label}</span>
+            <span className="stop-trigger-area">{areaLabel.get(selected.area)}</span>
           </>
         ) : (
-          <span className="stop-trigger-text">{placeholder}</span>
+          <span className="stop-trigger-placeholder">{placeholder}</span>
         )}
       </button>
       {selected && onClear && (
@@ -71,7 +65,6 @@ export default function StopPicker({ id, label, placeholder, title, note, stops,
           </svg>
         </button>
       )}
-      </div>
 
       {open && (
         <StopSheet
@@ -207,7 +200,11 @@ function StopSheet({ title, note, stops, value, onPick, onClose }) {
                     >
                       <span className="stop-card-photo">
                         {stop.image ? (
-                          <img src={stop.image} alt="" loading="lazy" decoding="async" />
+                          <>
+                            <img src={stop.image} alt="" loading="lazy" decoding="async" />
+                            {/* Stop photos are Google Street View captures, which must show Google's credit. */}
+                            <span className="photo-credit">© Google</span>
+                          </>
                         ) : (
                           <span className="stop-card-no-image">
                             <NoImageIcon size={22} />

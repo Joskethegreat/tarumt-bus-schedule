@@ -32,16 +32,14 @@ export function LanguageProvider({ children }) {
   }, [language]);
 
   // Only an explicit choice is saved, so the detected language keeps following the system until then.
-  function cycleLanguage() {
-    setLanguage((prev) => {
-      const next = LANGUAGES[(LANGUAGES.indexOf(prev) + 1) % LANGUAGES.length];
-      try {
-        localStorage.setItem(STORAGE_KEY, next);
-      } catch {
-        // storage unavailable: switch for this visit only
-      }
-      return next;
-    });
+  function chooseLanguage(next) {
+    if (!LANGUAGES.includes(next)) return;
+    setLanguage(next);
+    try {
+      localStorage.setItem(STORAGE_KEY, next);
+    } catch {
+      // storage unavailable: switch for this visit only
+    }
   }
 
   function t(key) {
@@ -49,7 +47,7 @@ export function LanguageProvider({ children }) {
   }
 
   return (
-    <LanguageContext.Provider value={{ language, cycleLanguage, t }}>
+    <LanguageContext.Provider value={{ language, chooseLanguage, t }}>
       {children}
     </LanguageContext.Provider>
   );

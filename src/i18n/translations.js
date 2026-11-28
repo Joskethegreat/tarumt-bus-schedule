@@ -3,16 +3,19 @@
 
 export const translations = {
   en: {
-    appSubtitle: "Bus Schedule Finder",
+    heroTitle: "Find your {em}.",
+    heroTitleEm: "Bus Schedule",
+    unofficial: "Unofficial",
+    settingsLabel: "Settings",
+    languageLabel: "Language",
     disclaimerButton: "Disclaimer",
     disclaimerDismiss: "Got it",
+    officialScheduleLink: "Click to view official schedule",
     disclaimer:
       "This is not an official TARUMT website. Schedules and routes may be inaccurate.",
 
     busRouteLabel: "Bus Route",
     selectRoute: "Select a Route",
-    routeTypeLabel: "Route Type",
-    selectRouteType: "Select a Route Type",
     toCampus: "To Campus",
     fromCampus: "From Campus",
     routeTypeInfoOpen: "What do To Campus and From Campus mean?",
@@ -22,7 +25,6 @@ export const translations = {
     fromCampusInfo:
       "For students going back to their place. The bus leaves campus and takes students home, dropping them off along the route.",
     semesterTypeLabel: "For",
-    selectDate: "Select a Date",
 
     monThu: "Mon – Thu",
     countdownNow: "now",
@@ -30,12 +32,10 @@ export const translations = {
     countdownHour: "in {h} h {m} min",
     friday: "Friday",
     saturday: "Saturday",
-    timeHeading: "Time:",
     noScheduleData: "No schedule data entered yet for this combination.",
     clickToViewRoute: "Click to view route",
     showOnMap: "Show on map",
     savePdf: "Save as PDF",
-    savePdfSaving: "Saving...",
 
     viewBy: "Search by",
     byRoute: "Route",
@@ -101,7 +101,6 @@ export const translations = {
     feedbackSuggestHeading: "Tap to add a quick note:",
     feedbackPlaceholder: "Tell us more, or report a mistake...",
     feedbackSend: "Send feedback",
-    feedbackClose: "Close",
     feedbackThanks: "Thanks for your feedback!",
     coffeeLabel: "Buy me a coffee",
     themeToDark: "Switch to dark mode",
@@ -125,7 +124,7 @@ export const translations = {
     helpTitle: "Frequently asked questions",
     helpItems: [
       { q: "Is this the official TARUMT bus schedule?", a: "No. This is a student-made site. Always check official [TARUMT schedule](https://www.tarc.edu.my/dsa/a/transportation/bus-schedule/) if something looks wrong." },
-      { q: "What is the purpose of this website?", a: "To make bus schedule searching a much more convenient way for daily use for 20,000+ students. Instead of searching for inconsistent mesh of pdf, this website helps narrow down to the only routes you want to take." },
+      { q: "What is the purpose of this website?", a: "To make checking the bus schedule quick and easy for TARUMT's 20,000+ students. Instead of digging through a mix of inconsistent PDFs, you go straight to the route or stop you need." },
       { q: "How often is the schedule updated?", a: "It is updated whenever a new schedule is released. See \"Last updated\" at the bottom of the page." },
       { q: "Why is my route or time missing?", a: "Some combinations may not have been entered yet, or the bus may not run then. Send us feedback and we'll check." },
       { q: "Where is Sunday?", a: "The bus does not operate on Sundays and public holidays." },
@@ -142,16 +141,19 @@ export const translations = {
   },
 
   ms: {
-    appSubtitle: "Pencari Jadual Bas",
+    heroTitle: "Cari {em} anda.",
+    heroTitleEm: "Jadual Bas",
+    unofficial: "Tidak rasmi",
+    settingsLabel: "Tetapan",
+    languageLabel: "Bahasa",
     disclaimerButton: "Penafian",
     disclaimerDismiss: "Faham",
+    officialScheduleLink: "Klik untuk lihat jadual rasmi",
     disclaimer:
       "Ini bukan laman web rasmi TARUMT. Jadual dan laluan mungkin tidak tepat.",
 
     busRouteLabel: "Laluan Bas",
     selectRoute: "Pilih Laluan",
-    routeTypeLabel: "Jenis Laluan",
-    selectRouteType: "Pilih Jenis Laluan",
     toCampus: "Ke Kampus",
     fromCampus: "Dari Kampus",
     routeTypeInfoOpen: "Apakah maksud Ke Kampus dan Dari Kampus?",
@@ -161,7 +163,6 @@ export const translations = {
     fromCampusInfo:
       "Untuk pelajar yang ingin pulang ke tempat mereka. Bas bertolak dari kampus dan menghantar pelajar pulang, dengan menurunkan mereka di sepanjang laluan.",
     semesterTypeLabel: "Untuk",
-    selectDate: "Pilih Tarikh",
 
     monThu: "Isn – Kha",
     countdownNow: "sekarang",
@@ -169,12 +170,10 @@ export const translations = {
     countdownHour: "dalam {h} j {m} min",
     friday: "Jumaat",
     saturday: "Sabtu",
-    timeHeading: "Masa:",
     noScheduleData: "Tiada data jadual dimasukkan lagi untuk kombinasi ini.",
     clickToViewRoute: "Klik untuk lihat laluan",
     showOnMap: "Tunjuk pada peta",
     savePdf: "Simpan sebagai PDF",
-    savePdfSaving: "Menyimpan...",
 
     viewBy: "Cari ikut",
     byRoute: "Laluan",
@@ -240,7 +239,6 @@ export const translations = {
     feedbackSuggestHeading: "Ketik untuk tambah nota ringkas:",
     feedbackPlaceholder: "Beritahu kami lagi, atau laporkan kesilapan...",
     feedbackSend: "Hantar maklum balas",
-    feedbackClose: "Tutup",
     feedbackThanks: "Terima kasih atas maklum balas anda!",
     coffeeLabel: "Belanja saya kopi",
     themeToDark: "Tukar ke mod gelap",
@@ -281,15 +279,18 @@ export const translations = {
   },
 
   zh: {
-    appSubtitle: "巴士时刻表查询",
+    heroTitle: "查找你的{em}。",
+    heroTitleEm: "巴士时刻表",
+    unofficial: "非官方",
+    settingsLabel: "设置",
+    languageLabel: "语言",
     disclaimerButton: "免责声明",
     disclaimerDismiss: "知道了",
+    officialScheduleLink: "点击查看官方时刻表",
     disclaimer: "本网站并非TARUMT官方网站。时刻表与路线可能不准确。",
 
     busRouteLabel: "巴士路线",
     selectRoute: "选择路线",
-    routeTypeLabel: "路线类型",
-    selectRouteType: "选择路线类型",
     toCampus: "前往校园",
     fromCampus: "离开校园",
     routeTypeInfoOpen: "“前往校园”和“离开校园”是什么意思？",
@@ -299,7 +300,6 @@ export const translations = {
     fromCampusInfo:
       "供要回住处的学生乘搭。巴士从校园出发，沿途送学生回家并让他们下车。",
     semesterTypeLabel: "适用于",
-    selectDate: "选择日期",
 
     monThu: "周一至周四",
     countdownNow: "即将出发",
@@ -307,12 +307,10 @@ export const translations = {
     countdownHour: "{h} 小时 {m} 分钟后",
     friday: "星期五",
     saturday: "星期六",
-    timeHeading: "时间：",
     noScheduleData: "此组合尚未输入时刻表数据。",
     clickToViewRoute: "点击查看路线",
     showOnMap: "在地图上显示",
     savePdf: "保存为 PDF",
-    savePdfSaving: "保存中...",
 
     viewBy: "查询方式",
     byRoute: "路线",
@@ -377,7 +375,6 @@ export const translations = {
     feedbackSuggestHeading: "点击添加快速备注：",
     feedbackPlaceholder: "告诉我们更多，或报告错误...",
     feedbackSend: "发送反馈",
-    feedbackClose: "关闭",
     feedbackThanks: "感谢您的反馈！",
     coffeeLabel: "请我喝杯咖啡",
     themeToDark: "切换到深色模式",

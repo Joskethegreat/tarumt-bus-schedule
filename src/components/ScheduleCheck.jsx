@@ -10,7 +10,7 @@ const ISSUES_EN = ["A time is wrong", "The bus didn't come", "Stops or route are
 
 // "Was this schedule correct?" under the timetable. Yes is one tap;
 // No opens a short report that already knows which timetable it's about.
-export default function ScheduleCheck({ routeMeta, direction, periodMeta, dayGroup }) {
+export default function ScheduleCheck({ routeMeta, periodMeta, dayGroup }) {
   const { t } = useLanguage();
   const [step, setStep] = useState("ask"); // ask | up | down | sent
   const [issues, setIssues] = useState([]);
@@ -44,7 +44,7 @@ export default function ScheduleCheck({ routeMeta, direction, periodMeta, dayGro
       await sendFeedback(`TARUMT Bus Schedule report: ${routeMeta?.label ?? "schedule"}`, {
         issue: issues.length ? issues.map((i) => ISSUES_EN[i]).join(", ") : "(none picked)",
         message: text || "(no comment)",
-        ...describeView({ routeMeta, direction, periodMeta, dayGroup }),
+        ...describeView({ routeMeta, periodMeta, dayGroup }),
       });
       setStep("sent");
     } catch {

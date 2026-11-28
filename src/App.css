@@ -15,12 +15,10 @@ body {
   overflow-x: hidden;
 }
 
-/* Top bar: help, language, theme. Scrolls away on phones so it never
-   covers the timetable; pinned to the corner on wider screens. */
+/* Header: brand on the left, settings on the right, in one glass bar.
+   Scrolls away on phones so it never covers the timetable; pinned across
+   the top on wider screens. */
 .top-bar {
-  display: flex;
-  justify-content: flex-end;
-  gap: 10px;
   padding: 16px 16px 0;
   position: relative;
   z-index: 1000;
@@ -30,39 +28,155 @@ body {
   .top-bar {
     position: fixed;
     top: 0;
+    left: 0;
     right: 0;
   }
 }
 
-/* Shared round button used by everything in the top bar */
-.bar-btn {
+.header-bar {
   position: relative;
-  isolation: isolate; /* keeps the glass sheen (z-index -1) inside the button */
-  width: 40px;
-  height: 40px;
-  padding: 0;
-  border-radius: 50%;
+  isolation: isolate; /* keeps the glass sheen (z-index -1) inside */
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 6px 6px 6px 14px;
+  border-radius: 16px;
+}
+
+.header-bar.glass.glass {
+  box-shadow:
+    inset 0 1px 0 var(--hi-top),
+    0 1px 2px rgba(0, 0, 0, 0.08),
+    0 4px 12px rgba(0, 0, 0, 0.06);
+}
+
+/* Brand: app icon + name, with a small "Unofficial" tag under it */
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 2px 6px 2px 0;
+  border-radius: 8px;
+  color: var(--t1);
+  text-decoration: none;
+}
+
+.brand:focus-visible {
+  outline: 2px solid var(--t1);
+  outline-offset: 2px;
+}
+
+.brand-mark {
+  flex: none;
+  width: 28px;
+  height: 28px;
+}
+
+.brand-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 2px;
+  line-height: 1.15;
+  text-align: left;
+}
+
+.brand-name {
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+
+.brand-tag {
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--t3);
+  white-space: nowrap;
+}
+
+/* Settings group on the right; the help and language menus hang off it */
+.toolbar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+}
+
+.toolbar-sep {
+  width: 1px;
+  height: 20px;
+  margin: 0 2px;
+  background: var(--glass-border);
+  flex: none;
+}
+
+/* Shared button used by everything in the toolbar */
+.bar-btn {
+  height: 38px;
+  min-width: 38px;
+  padding: 0 9px;
+  border-radius: 10px;
   border: none;
+  background: transparent;
   display: flex;
   align-items: center;
   justify-content: center;
+  gap: 5px;
   color: var(--t1);
+  font: inherit;
   cursor: pointer;
-  transition: transform 100ms ease-out;
+  transition: background-color 120ms ease-out;
 }
 
-.bar-btn:active {
-  transform: scale(0.92);
+@media (hover: hover) {
+  .bar-btn:hover {
+    background: color-mix(in srgb, var(--t1) 8%, transparent);
+  }
+}
+
+.bar-btn:active,
+.bar-btn[aria-expanded="true"] {
+  background: color-mix(in srgb, var(--t1) 12%, transparent);
+}
+
+.bar-btn:focus-visible {
+  outline: 2px solid var(--t1);
+  outline-offset: 1px;
 }
 
 .language-toggle {
-  font-size: 0.85rem;
-  font-weight: 700;
-  letter-spacing: 0.02em;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
   line-height: 1;
 }
 
+.language-toggle svg:last-child {
+  opacity: 0.6;
+}
+
+/* Language menu drops from the toolbar's right edge */
+.filter-menu.lang-menu {
+  top: calc(100% + 8px);
+  left: auto;
+  right: 0;
+  min-width: 190px;
+}
+
+/* A definite width: with only auto margins it would size to its content, so
+   a long one-line stop name (cut with "…") could stretch the page past a
+   small phone's screen. */
 .app {
+  box-sizing: border-box;
+  width: 100%;
   max-width: 480px;
   margin: 0 auto;
   padding: 12px 20px 32px;
@@ -70,7 +184,7 @@ body {
 
 @media (min-width: 768px) {
   .app {
-    padding-top: 32px;
+    padding-top: 92px; /* clears the fixed header bar (~68px) */
   }
 }
 
@@ -78,11 +192,41 @@ body {
   color: var(--t1);
 }
 
-.bus-logo {
+/* Short intro so the route / stop picker shows on the first screen */
+.page-intro {
+  margin: 8px 0 24px;
+}
+
+/* "Bus Schedule" in the heading, underlined */
+.title-em {
+  text-decoration: underline;
+  text-decoration-thickness: 3px;
+  text-underline-offset: 2px;
+}
+
+/* Students boarding the bus, sitting above "Never miss your bus" */
+.hero-art {
   display: block;
-  width: min(100%, 360px);
+  width: 100%;
   height: auto;
-  margin: 0 auto 40px;
+  margin: 0 auto 8px;
+}
+
+h1.page-title {
+  margin: 0 0 8px;
+  font-size: 1.75rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  color: var(--t2);
+}
+
+/* Small phones: a touch smaller so "Find your Bus Schedule." and its ⓘ
+   stay on one line with room to spare. */
+@media (max-width: 400px) {
+  h1.page-title {
+    font-size: 1.6rem;
+  }
 }
 
 h1 {
@@ -178,14 +322,36 @@ label {
   font-weight: 600;
   margin-bottom: 8px;
   color: var(--t1);
+  text-align: left;
 }
 
-/* Semester type: picked from today's date, shown as plain text */
-.field-heading {
-  margin: 0 0 4px;
-  font-weight: 600;
-  color: var(--t1);
+/* Semester type: picked from today's date, one quiet line of info */
+.period-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 24px;
+  font-size: 0.88rem;
+  color: var(--t3);
+  text-align: left;
 }
+
+.period-line svg {
+  flex: none;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
 
 .period-text {
   margin: 0;
@@ -242,30 +408,41 @@ select:focus {
   color: var(--t2);
 }
 
+/* Day groups as one segmented control */
 .tabs {
   display: flex;
-  gap: 8px;
+  gap: 2px;
   margin: 16px 0;
+  padding: 3px;
+  border-radius: 12px;
+  background: var(--tab-bg);
 }
 
 .tab {
   flex: 1;
-  padding: 10px;
-  border-radius: 12px;
-  border: 1px solid var(--tab-border);
-  background: var(--tab-bg);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  min-height: 36px;
+  padding: 6px 8px;
+  border-radius: 9px;
+  border: none;
+  background: transparent;
   cursor: pointer;
   font: inherit;
-  font-size: 0.9rem;
+  font-size: 0.88rem;
+  font-weight: 500;
   color: var(--tab-text);
+  transition: background-color 150ms ease, box-shadow 150ms ease;
 }
 
 .tab.active {
-  background: var(--tab-active-bg);
-  color: var(--tab-active-text);
-  border-color: var(--tab-active-bg);
+  background: var(--field-bg);
+  color: var(--ink);
+  font-weight: 600;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12), 0 1px 1px rgba(0, 0, 0, 0.04);
+}
+
+.tab:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 1px;
 }
 
 .time-list {
@@ -384,7 +561,7 @@ select option[value=""] {
 .tab:disabled {
   opacity: 0.4;
   cursor: not-allowed;
-  background: var(--tab-disabled-bg);
+  background: transparent;
 }
 
 .tab:disabled:active {
@@ -418,19 +595,6 @@ select option[value=""] {
 .save-pdf:disabled {
   opacity: 0.6;
   cursor: default;
-}
-
-/* Light and dark bus pictures swap with the theme */
-.bus-logo-dark {
-  display: none;
-}
-
-:root[data-theme="dark"] .bus-logo {
-  display: none;
-}
-
-:root[data-theme="dark"] .bus-logo-dark {
-  display: block;
 }
 
 /* Terms / Privacy / Credits links */
@@ -937,4 +1101,40 @@ select:has(option[value=""]:checked) {
   font-size: 0.78rem;
   font-weight: 400;
   color: var(--t3);
+}
+
+/* Google's credit on stop photos (Street View captures), on the stop cards and
+   in the map popups. Kept small but always readable over any photo. */
+.photo-credit {
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.55);
+  color: #fff;
+  font-size: 0.625rem;
+  font-weight: 500;
+  line-height: 1.4;
+  pointer-events: none;
+}
+
+/* Route view: To Campus above From Campus, each with its own heading */
+.direction-block + .direction-block {
+  margin-top: 20px;
+}
+
+.direction-head {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin-bottom: 8px;
+}
+
+.direction-head h3 {
+  margin: 0;
+}
+
+.direction-block .time-list {
+  margin: 0;
 }

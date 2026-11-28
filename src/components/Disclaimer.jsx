@@ -1,9 +1,11 @@
 import { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
 import { useLanguage } from "../context/LanguageContext";
+import { InfoIcon } from "./Icons";
 import "../styles/Disclaimer.css";
 
 const SEEN_KEY = "tarumt-bus-disclaimer-seen";
+const OFFICIAL_SCHEDULE = "https://www.tarc.edu.my/dsa/a/transportation/bus-schedule/";
 
 function readSeen() {
   try {
@@ -13,7 +15,8 @@ function readSeen() {
   }
 }
 
-// Small red button that shows the disclaimer text in a dismissible popup.
+// Small circled "i" at the top right of the heading's "Bus Schedule"; opens
+// the disclaimer popup. Red until it has been read once, then grey.
 export default function Disclaimer() {
   const { t } = useLanguage();
   const [open, setOpen] = useState(false);
@@ -38,8 +41,14 @@ export default function Disclaimer() {
 
   return (
     <>
-      <button type="button" className={seen ? "disclaimer-btn seen" : "disclaimer-btn"} onClick={show}>
-        {t("disclaimerButton")}
+      <button
+        type="button"
+        className={seen ? "disclaimer-icon seen" : "disclaimer-icon"}
+        onClick={show}
+        aria-label={t("disclaimerButton")}
+        title={t("disclaimerButton")}
+      >
+        <InfoIcon size={16} />
       </button>
 
       {open &&
@@ -54,6 +63,14 @@ export default function Disclaimer() {
             >
               <h3 className="disclaimer-title">{t("disclaimerButton")}</h3>
               <p className="disclaimer-body">{t("disclaimer")}</p>
+              <a
+                className="disclaimer-link"
+                href={OFFICIAL_SCHEDULE}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {t("officialScheduleLink")}
+              </a>
               <button type="button" className="disclaimer-close" onClick={() => setOpen(false)}>
                 {t("disclaimerDismiss")}
               </button>

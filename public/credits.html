@@ -7,11 +7,14 @@
     <meta name="description" content="Credits and data sources for the unofficial TARUMT Bus Schedule website." />
     <link rel="icon" type="image/svg+xml" href="favicon.svg" />
     <script>
-      // Match the app's saved light/dark choice before first paint (default light).
+      // Match the app before first paint: saved light/dark choice, else the system setting.
       (function () {
         var t = null;
         try { t = localStorage.getItem("tarumt-bus-theme"); } catch (e) {}
-        document.documentElement.setAttribute("data-theme", t === "dark" ? "dark" : "light");
+        if (t !== "dark" && t !== "light") {
+          t = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        }
+        document.documentElement.setAttribute("data-theme", t);
       })();
     </script>
     <link rel="stylesheet" href="legal.css" />
@@ -31,18 +34,27 @@
     <main>
       <article data-lang="en">
         <h1>Credits</h1>
-        <p class="updated">Last updated: 24 October 2026</p>
+        <p class="updated">Last updated: 28 November 2026</p>
         <p class="summary">This site is built with help from these people and projects. Thank you!</p>
         <section>
           <h2>Schedule data</h2>
           <p>Bus times and routes come from the <a href="https://www.tarc.edu.my/dsa/a/transportation/bus-schedule/" target="_blank" rel="noopener noreferrer">TARUMT Department of Student Affairs bus schedule</a>. They are copied by hand, so the official schedule always wins.</p>
+          <p>Estimated times at later stops use typical driving times from Google Maps, and stop places were looked up on Google Maps. Both were collected once with <a href="https://apify.com/" target="_blank" rel="noopener noreferrer">Apify</a>.</p>
         </section>
         <section>
           <h2>Maps</h2>
           <ul>
             <li><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a>. Map data is available under the Open Database License.</li>
+            <li><a href="https://project-osrm.org/" target="_blank" rel="noopener noreferrer">OSRM</a>: the road paths the route lines follow. BSD 2-Clause License.</li>
             <li><a href="https://leafletjs.com/" target="_blank" rel="noopener noreferrer">Leaflet</a>: BSD 2-Clause License.</li>
             <li><a href="https://react-leaflet.js.org/" target="_blank" rel="noopener noreferrer">React Leaflet</a>: Hippocratic License 2.1.</li>
+          </ul>
+        </section>
+        <section>
+          <h2>Images</h2>
+          <ul>
+            <li>Stop photos: <a href="https://www.google.com/streetview/" target="_blank" rel="noopener noreferrer">Google Street View</a>. Imagery © Google.</li>
+            <li>The picture of students boarding a bus at the top of the page was generated with AI using <a href="https://gemini.google.com/" target="_blank" rel="noopener noreferrer">Google Gemini</a>.</li>
           </ul>
         </section>
         <section>
@@ -59,12 +71,12 @@
           <ul>
             <li>GitHub Pages: hosting.</li>
             <li>Web3Forms: feedback delivery.</li>
-            <li>Abacus: visit counter.</li>
+            <li>Abacus: visit and “schedule was correct” counters.</li>
           </ul>
         </section>
         <section>
           <h2>Trademarks</h2>
-          <p>“TARUMT” belongs to Tunku Abdul Rahman University of Management and Technology. Hino is a trademark of Hino Motors. The bus at the top of the page is an original illustration made for this site. The names on it are drawn as they appear on the vehicle, and it is not an official logo or image of either. Their names appearing here does not mean they endorse this site.</p>
+          <p>“TARUMT” belongs to Tunku Abdul Rahman University of Management and Technology. The wheel icon and the picture of students boarding a bus are made for this site, not official logos or images. The university’s name appearing here does not mean it endorses this site.</p>
         </section>
         <section>
           <h2>Design and development</h2>
@@ -73,18 +85,27 @@
       </article>
       <article data-lang="ms" hidden>
         <h1>Penghargaan</h1>
-        <p class="updated">Kemas kini terakhir: 24 Oktober 2026</p>
+        <p class="updated">Kemas kini terakhir: 28 November 2026</p>
         <p class="summary">Laman ini dibina dengan bantuan individu dan projek berikut. Terima kasih!</p>
         <section>
           <h2>Data jadual</h2>
           <p>Masa dan laluan bas diambil daripada <a href="https://www.tarc.edu.my/dsa/a/transportation/bus-schedule/" target="_blank" rel="noopener noreferrer">jadual bas Jabatan Hal Ehwal Pelajar TARUMT</a>. Ia disalin secara manual, jadi jadual rasmi sentiasa diutamakan.</p>
+          <p>Anggaran masa di perhentian seterusnya menggunakan masa memandu biasa daripada Google Maps, dan tempat perhentian dicari di Google Maps. Kedua-duanya dikumpul sekali sahaja dengan <a href="https://apify.com/" target="_blank" rel="noopener noreferrer">Apify</a>.</p>
         </section>
         <section>
           <h2>Peta</h2>
           <ul>
             <li><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© Penyumbang OpenStreetMap</a>. Data peta tersedia di bawah Open Database License.</li>
+            <li><a href="https://project-osrm.org/" target="_blank" rel="noopener noreferrer">OSRM</a>: laluan jalan yang diikuti oleh garisan laluan. Lesen BSD 2-Clause.</li>
             <li><a href="https://leafletjs.com/" target="_blank" rel="noopener noreferrer">Leaflet</a>: Lesen BSD 2-Clause.</li>
             <li><a href="https://react-leaflet.js.org/" target="_blank" rel="noopener noreferrer">React Leaflet</a>: Hippocratic License 2.1.</li>
+          </ul>
+        </section>
+        <section>
+          <h2>Imej</h2>
+          <ul>
+            <li>Foto perhentian: <a href="https://www.google.com/streetview/" target="_blank" rel="noopener noreferrer">Google Street View</a>. Imej © Google.</li>
+            <li>Gambar pelajar menaiki bas di bahagian atas halaman dijana dengan AI menggunakan <a href="https://gemini.google.com/" target="_blank" rel="noopener noreferrer">Google Gemini</a>.</li>
           </ul>
         </section>
         <section>
@@ -101,12 +122,12 @@
           <ul>
             <li>GitHub Pages: pengehosan.</li>
             <li>Web3Forms: penghantaran maklum balas.</li>
-            <li>Abacus: kiraan lawatan.</li>
+            <li>Abacus: kiraan lawatan dan kiraan “jadual betul”.</li>
           </ul>
         </section>
         <section>
           <h2>Tanda dagangan</h2>
-          <p>“TARUMT” adalah milik Tunku Abdul Rahman University of Management and Technology. Hino ialah tanda dagangan Hino Motors. Bas di bahagian atas halaman ialah lukisan asli yang dihasilkan untuk laman ini. Nama padanya dilukis seperti yang terdapat pada kenderaan, dan ia bukan logo atau imej rasmi mana-mana pihak. Kemunculan nama mereka di sini tidak bermakna mereka menyokong laman ini.</p>
+          <p>“TARUMT” adalah milik Tunku Abdul Rahman University of Management and Technology. Ikon roda dan gambar pelajar menaiki bas dibuat untuk laman ini, bukan logo atau imej rasmi. Kemunculan nama universiti di sini tidak bermakna ia menyokong laman ini.</p>
         </section>
         <section>
           <h2>Reka bentuk dan pembangunan</h2>
@@ -115,18 +136,27 @@
       </article>
       <article data-lang="zh" hidden>
         <h1>致谢</h1>
-        <p class="updated">最后更新：2026年10月24日</p>
+        <p class="updated">最后更新：2026年11月28日</p>
         <p class="summary">本网站的完成离不开以下人士和项目的帮助，谢谢！</p>
         <section>
           <h2>时刻表数据</h2>
           <p>巴士时间和路线来自<a href="https://www.tarc.edu.my/dsa/a/transportation/bus-schedule/" target="_blank" rel="noopener noreferrer">TARUMT 学生事务处巴士时刻表</a>。数据为手动录入，一切以官方时刻表为准。</p>
+          <p>后续车站的预计时间使用 Google Maps 的一般驾车时间，车站地点也在 Google Maps 上查找。两者均通过 <a href="https://apify.com/" target="_blank" rel="noopener noreferrer">Apify</a> 一次性收集。</p>
         </section>
         <section>
           <h2>地图</h2>
           <ul>
             <li><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap 贡献者</a>。地图数据依据 Open Database License 提供。</li>
+            <li><a href="https://project-osrm.org/" target="_blank" rel="noopener noreferrer">OSRM</a>：路线线条所沿的道路路径。BSD 2-Clause 许可证。</li>
             <li><a href="https://leafletjs.com/" target="_blank" rel="noopener noreferrer">Leaflet</a>：BSD 2-Clause 许可证。</li>
             <li><a href="https://react-leaflet.js.org/" target="_blank" rel="noopener noreferrer">React Leaflet</a>：Hippocratic License 2.1。</li>
+          </ul>
+        </section>
+        <section>
+          <h2>图像</h2>
+          <ul>
+            <li>车站照片：<a href="https://www.google.com/streetview/" target="_blank" rel="noopener noreferrer">Google 街景</a>。图像 © Google。</li>
+            <li>页面顶部学生上巴士的图片是使用 <a href="https://gemini.google.com/" target="_blank" rel="noopener noreferrer">Google Gemini</a> 由 AI 生成的。</li>
           </ul>
         </section>
         <section>
@@ -143,12 +173,12 @@
           <ul>
             <li>GitHub Pages：网站托管。</li>
             <li>Web3Forms：反馈传送。</li>
-            <li>Abacus：访问计数。</li>
+            <li>Abacus：访问计数和“时刻表正确”计数。</li>
           </ul>
         </section>
         <section>
           <h2>商标</h2>
-          <p>“TARUMT”属于 Tunku Abdul Rahman University of Management and Technology。Hino 是 Hino Motors 的商标。页面顶部的巴士是为本网站绘制的原创插图，其上的名称按车辆上的样子绘制，并非任何一方的官方标志或图像。这些名称在此出现并不代表它们认可本网站。</p>
+          <p>“TARUMT”属于 Tunku Abdul Rahman University of Management and Technology。车轮图标和学生上巴士的图片是为本网站制作的，并非官方标志或图像。该大学的名称在此出现并不代表其认可本网站。</p>
         </section>
         <section>
           <h2>设计与开发</h2>

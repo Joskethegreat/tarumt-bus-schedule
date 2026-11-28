@@ -2,7 +2,6 @@ import { useState, useEffect } from "react";
 import { periods } from "./data/periods";
 import { routes } from "./data/routes";
 import RouteSelect from "./components/RouteSelect";
-import DirectionSelect from "./components/DirectionSelect";
 import PeriodSelect from "./components/PeriodSelect";
 import ScheduleResults from "./components/ScheduleResults";
 import ModeToggle from "./components/ModeToggle";
@@ -21,11 +20,12 @@ import { pickPeriod } from "./utils/today";
 import { describeView } from "./utils/feedback";
 import { useLanguage } from "./context/LanguageContext";
 import "./App.css";
-import logo from "./assets/bus-logo.png";
-import logoDark from "./assets/bus-logo-dark.png";
+import brandMark from "./assets/bus-wheel.png";
+import heroArt from "./assets/hero-students.webp";
 
 const ROUTE_KEY = "tarumt-bus-last-route";
-const DIRECTION_KEY = "tarumt-bus-last-direction";
+// Saved by older versions, when To / From Campus had to be picked; now removed.
+const OLD_DIRECTION_KEY = "tarumt-bus-last-direction";
 const MODE_KEY = "tarumt-bus-mode";
 const STOP_KEY = "tarumt-bus-last-stop";
 const TO_KEY = "tarumt-bus-last-to";
@@ -42,7 +42,7 @@ function pairOk(periodId, from, to) {
   return !from || !to || connectedStops(periodId, from, "to").has(to);
 }
 
-// Last route / direction the student picked, if it's still a valid choice.
+// Last route / stop the student picked, if it's still a valid choice.
 function readSaved(key, validValues) {
   try {
     const saved = localStorage.getItem(key);
@@ -55,10 +55,9 @@ function readSaved(key, validValues) {
 function App() {
   const { t } = useLanguage();
 
-  // These hold the student's current selections. Route and direction come
-  // back from the last visit; the period is picked from today's date.
+  // These hold the student's current selections. The route comes back from
+  // the last visit; the period is picked from today's date.
   const [routeId, setRouteId] = useState(() => readSaved(ROUTE_KEY, routes.map((r) => r.id)));
-  const [direction, setDirection] = useState(() => readSaved(DIRECTION_KEY, ["toCampus", "fromCampus"]));
   // The period is chosen from today's date; there is no picker.
   const [periodId] = useState(() => pickPeriod(periods)?.id ?? "");
   // Stops served in this period, for the By stop picker.
@@ -88,14 +87,14 @@ function App() {
   useEffect(() => {
     try {
       localStorage.setItem(ROUTE_KEY, routeId);
-      localStorage.setItem(DIRECTION_KEY, direction);
+      localStorage.removeItem(OLD_DIRECTION_KEY);
       localStorage.setItem(MODE_KEY, mode);
       localStorage.setItem(STOP_KEY, stopId);
       localStorage.setItem(TO_KEY, toStopId);
     } catch {
       // storage unavailable: choices just aren't remembered
     }
-  }, [routeId, direction, mode, stopId, toStopId]);
+  }, [routeId, mode, stopId, toStopId]);
 
   // Keep the address bar on the stops being viewed, so it can be bookmarked.
   useEffect(() => {
@@ -156,82 +155,91 @@ function App() {
   const fromMeta = findStop(stopId);
   const toMeta = findStop(toStopId);
 
-  // Only show results once the choices are made. By stop shows both
-  // directions together, so it needs only the stop.
-  const showRouteResults = mode === "route" && routeId && direction && periodId;
+  // Only show results once the choices are made. Both views show To Campus
+  // and From Campus together, so a route or a stop is all they need.
+  const showRouteResults = mode === "route" && routeId && periodId;
   const showStopResults = mode === "stop" && (fromMeta || toMeta) && periodId;
   const showResults = showRouteResults || showStopResults;
+
+  // Heading with "Bus Schedule" underlined; where it sits differs by language.
+  const [titleBefore, titleAfter = ""] = t("heroTitle").split("{em}");
 
   return (
     <>
       <header className="top-bar">
-        <HelpButton />
-        <LanguageToggle />
-        <ThemeToggle />
+        <div className="header-bar glass">
+          <a className="brand" href={import.meta.env.BASE_URL}>
+            <img className="brand-mark" src={brandMark} alt="" width="28" height="28" />
+            <span className="brand-text">
+              <span className="brand-name">TARUMT Bus</span>
+              <span className="brand-tag">{t("unofficial")}</span>
+            </span>
+          </a>
+          <div className="toolbar" role="toolbar" aria-label={t("settingsLabel")}>
+            <HelpButton />
+            <span className="toolbar-sep" aria-hidden="true" />
+            <LanguageToggle />
+            <span className="toolbar-sep" aria-hidden="true" />
+            <ThemeToggle />
+          </div>
+        </div>
       </header>
       <div className="app">
-      <img
-        src={logo}
-        alt="Illustration of a TARUMT bus front"
-        className="bus-logo"
-      />
-      <img
-        src={logoDark}
-        alt="Illustration of a TARUMT bus front"
-        className="bus-logo bus-logo-dark"
-      />
-      <h1>TARUMT</h1>
-      <h2>{t("appSubtitle")}</h2>
-      <br></br>
-      <Disclaimer />
-      <div style={{ height: "20px" }}></div> 
+      <div className="page-intro">
+        <img className="hero-art" src={heroArt} alt="" width="960" height="317" />
+        <h1 className="page-title">
+          {titleBefore}
+          <span className="title-em">{t("heroTitleEm")}</span>
+          {titleAfter}
+          <Disclaimer />
+        </h1>
+      </div>
 
       <ModeToggle value={mode} onChange={setMode} />
       {mode === "route" ? (
-        <>
-          <RouteSelect routes={routes} value={routeId} onChange={setRouteId} />
-          <DirectionSelect value={direction} onChange={setDirection} />
-        </>
+        <RouteSelect routes={routes} value={routeId} onChange={setRouteId} />
       ) : (
         <div className="trip-picker">
-          <StopPicker
-            id="from-stop"
-            label={t("fromLabel")}
-            placeholder={t("selectFrom")}
-            title={t("chooseFrom")}
-            note={toMeta ? t("sheetOnlyFrom").replace("{stop}", toMeta.label) : null}
-            stops={fromOptions}
-            allStops={stopOptions}
-            value={stopId}
-            onChange={pickFrom}
-            onClear={() => setStopId("")}
-          />
-          <div className="swap-row">
-            <button
-              type="button"
-              className="swap-btn"
-              onClick={swapStops}
-              disabled={!stopId && !toStopId}
-              aria-label={t("swapStops")}
-              title={t("swapStops")}
-            >
-              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <path d="M8 4v15M4 8l4-4 4 4M16 20V5M20 16l-4 4-4-4" />
-              </svg>
-            </button>
+          <div className="trip-card">
+            <StopPicker
+              id="from-stop"
+              marker="from"
+              label={t("fromLabel")}
+              placeholder={t("selectFrom")}
+              title={t("chooseFrom")}
+              note={toMeta ? t("sheetOnlyFrom").replace("{stop}", toMeta.label) : null}
+              stops={fromOptions}
+              allStops={stopOptions}
+              value={stopId}
+              onChange={pickFrom}
+              onClear={() => setStopId("")}
+            />
+            <StopPicker
+              id="to-stop"
+              marker="to"
+              label={t("toLabel")}
+              placeholder={t("selectTo")}
+              title={t("chooseTo")}
+              note={fromMeta ? t("sheetOnlyTo").replace("{stop}", fromMeta.label) : null}
+              stops={toOptions}
+              allStops={stopOptions}
+              value={toStopId}
+              onChange={pickTo}
+              onClear={() => setToStopId("")}
+            />
           </div>
-          <StopPicker
-            id="to-stop"
-            label={t("toLabel")}
-            placeholder={t("selectTo")}
-            title={t("chooseTo")}
-            note={fromMeta ? t("sheetOnlyTo").replace("{stop}", fromMeta.label) : null}
-            stops={toOptions}
-            allStops={stopOptions}
-            value={toStopId}
-            onChange={pickTo}
-            onClear={() => setToStopId("")}
-          />
+          <button
+            type="button"
+            className="swap-btn"
+            onClick={swapStops}
+            disabled={!stopId && !toStopId}
+            aria-label={t("swapStops")}
+            title={t("swapStops")}
+          >
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M8 4v15M4 8l4-4 4 4M16 20V5M20 16l-4 4-4-4" />
+            </svg>
+          </button>
         </div>
       )}
       <PeriodSelect period={periodMeta} />
@@ -240,7 +248,6 @@ function App() {
         <ScheduleResults
           periodId={periodId}
           routeId={routeId}
-          direction={direction}
           periodMeta={periodMeta}
           routeMeta={routeMeta}
         />
@@ -263,14 +270,14 @@ function App() {
           {t("footerDesigned")}
         </p>
 
-        <p className="footer-text"><i>{t("footerLastUpdated")} 1 Nov 2026</i></p>
+        <p className="footer-text"><i>{t("footerLastUpdated")} 28 Nov 2026</i></p>
 
         <nav className="footer-links" aria-label={t("footerInfo")}>
           <FeedbackButton
             context={describeView(
               mode === "stop"
                 ? { stopMeta: fromMeta, toStopMeta: toMeta, periodMeta }
-                : { routeMeta, direction, periodMeta }
+                : { routeMeta, periodMeta }
             )}
           />
           <CoffeeButton />

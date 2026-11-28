@@ -2,28 +2,32 @@ import { useState, useEffect } from "react";
 import { schedules } from "../data/schedules";
 import MapModal from "./MapModal";
 import ScheduleCheck from "./ScheduleCheck";
+import RouteTypeInfo from "./RouteTypeInfo";
 import { useLanguage } from "../context/LanguageContext";
 import { downloadSchedulePdf } from "../utils/schedulePdf";
 import { findCurrentPeriod, todayDayGroup, parseTime } from "../utils/today";
 
-// Shows the filtered bus times, with a Mon-Thu / Friday / Saturday toggle
-// if the selected period has more than one day-group available.
+// Shows a route's bus times for one day group (Mon-Thu / Friday / Saturday
+// toggle), To Campus first and From Campus below it, so there is no
+// direction to pick: the two only differ in their times and stop order.
+
+const DIRECTIONS = ["toCampus", "fromCampus"];
 
 // A route note ("A > B > C") rather than a time or a "Prayer break" row.
 function isRouteNote(entry) {
   return !entry.time && entry.note && entry.note !== "Prayer break";
 }
 
-export default function ScheduleResults({ periodId, routeId, direction, periodMeta, routeMeta }) {
+export default function ScheduleResults({ periodId, routeId, periodMeta, routeMeta }) {
   const { t } = useLanguage();
+  const route = schedules?.[periodId]?.[routeId];
+  const hasDay = (dg) => DIRECTIONS.some((d) => route?.[d]?.[dg]?.length);
   // Open on today's tab (Friday / Saturday) when this period has data for it.
   const [dayGroup, setDayGroup] = useState(() => {
     const today = todayDayGroup();
-    return today && schedules?.[periodId]?.[routeId]?.[direction]?.[today] ? today : "monThu";
+    return today && hasDay(today) ? today : "monThu";
   });
-  const [mapOpen, setMapOpen] = useState(false);
-  const [selectedNote, setSelectedNote] = useState(null);
-  const [focusStep, setFocusStep] = useState(null);
+  const [map, setMap] = useState(null); // { note, direction, focusStep } while open
   const [saving, setSaving] = useState(false);
   const [now, setNow] = useState(() => new Date());
 
@@ -36,15 +40,11 @@ export default function ScheduleResults({ periodId, routeId, direction, periodMe
   async function savePdf() {
     setSaving(true);
     try {
-      await downloadSchedulePdf({ periodMeta, routeMeta, direction, periodId, routeId });
+      await downloadSchedulePdf({ periodMeta, routeMeta, periodId, routeId });
     } finally {
       setSaving(false);
     }
   }
-
-  // Look up the actual times from the nested schedules object.
-  // Optional chaining (?.) prevents errors if data hasn't been filled in yet.
-  const times = schedules?.[periodId]?.[routeId]?.[direction]?.[dayGroup] || [];
 
   // Figure out which day-group tabs to show, based on period metadata.
   const availableDayGroups = ["monThu"];
@@ -62,12 +62,6 @@ export default function ScheduleResults({ periodId, routeId, direction, periodMe
     Boolean(periodMeta && findCurrentPeriod([periodMeta], now)) &&
     dayGroup === todayDayGroup(now);
   const nowMinutes = now.getHours() * 60 + now.getMinutes();
-  const nextIndex = isLive
-    ? times.findIndex((entry) => {
-        const mins = parseTime(entry.time);
-        return mins !== null && mins >= nowMinutes;
-      })
-    : -1;
 
   function countdown(mins) {
     const diff = mins - nowMinutes;
@@ -77,6 +71,11 @@ export default function ScheduleResults({ periodId, routeId, direction, periodMe
       .replace("{h}", Math.floor(diff / 60))
       .replace("{m}", diff % 60);
   }
+
+  const blocks = DIRECTIONS.map((direction) => ({
+    direction,
+    times: route?.[direction]?.[dayGroup] || [],
+  })).filter((b) => b.times.length > 0);
 
   return (
     <div className="results">
@@ -88,7 +87,7 @@ export default function ScheduleResults({ periodId, routeId, direction, periodMe
               key={dg}
               className={dg === dayGroup ? "tab active" : "tab"}
               onClick={() => setDayGroup(dg)}
-              disabled={!schedules?.[periodId]?.[routeId]?.[direction]?.[dg]}
+              disabled={!hasDay(dg)}
             >
               {dayGroupLabels[dg]}
             </button>
@@ -96,69 +95,77 @@ export default function ScheduleResults({ periodId, routeId, direction, periodMe
         </div>
       )}
 
-      <h3>{t("timeHeading")}</h3>
-      {times.length === 0 ? (
-        <p className="no-data">
-          {t("noScheduleData")}
-        </p>
-      ) : (
-        <ul className="time-list">
-          {times.map((entry, index) => {
-            if (isRouteNote(entry)) {
-              const stops = entry.note.split(">").map((s) => s.trim()).filter(Boolean);
-              return (
-                <li key={index} className="route-row">
-                  <ol className="route-stops">
-                    {stops.map((stop, i) => (
-                      <li key={i}>
-                        <button
-                          type="button"
-                          className="route-stop-btn"
-                          title={t("showOnMap")}
-                          onClick={() => {
-                            setSelectedNote(entry.note);
-                            setFocusStep(i + 1);
-                            setMapOpen(true);
+      {blocks.length === 0 && <p className="no-data">{t("noScheduleData")}</p>}
+
+      {blocks.map(({ direction, times }, blockIndex) => {
+        // Each direction has its own next bus.
+        const nextIndex = isLive
+          ? times.findIndex((entry) => {
+              const mins = parseTime(entry.time);
+              return mins !== null && mins >= nowMinutes;
+            })
+          : -1;
+
+        return (
+          <section key={direction} className="direction-block" aria-labelledby={`dir-${direction}`}>
+            <div className="direction-head">
+              <h3 id={`dir-${direction}`}>{t(direction)}</h3>
+              {/* One "?" explains both directions, so only the first heading has it. */}
+              {blockIndex === 0 && <RouteTypeInfo />}
+            </div>
+            <ul className="time-list">
+              {times.map((entry, index) => {
+                if (isRouteNote(entry)) {
+                  const stops = entry.note.split(">").map((s) => s.trim()).filter(Boolean);
+                  return (
+                    <li key={index} className="route-row">
+                      <ol className="route-stops">
+                        {stops.map((stop, i) => (
+                          <li key={i}>
+                            <button
+                              type="button"
+                              className="route-stop-btn"
+                              title={t("showOnMap")}
+                              onClick={() => setMap({ note: entry.note, direction, focusStep: i + 1 })}
+                            >
+                              {stop}
+                            </button>
+                          </li>
+                        ))}
+                      </ol>
+                      <div className="map-link-container">
+                        <a
+                          href="#"
+                          className="map-link"
+                          onClick={(e) => {
+                            e.preventDefault();
+                            setMap({ note: entry.note, direction, focusStep: null });
                           }}
                         >
-                          {stop}
-                        </button>
-                      </li>
-                    ))}
-                  </ol>
-                  <div className="map-link-container">
-                    <a
-                      href="#"
-                      className="map-link"
-                      onClick={(e) => {
-                        e.preventDefault();
-                        setSelectedNote(entry.note);
-                        setFocusStep(null);
-                        setMapOpen(true);
-                      }}
-                    >
-                      {t("clickToViewRoute")}
-                    </a>
-                  </div>
-                </li>
-              );
-            }
+                          {t("clickToViewRoute")}
+                        </a>
+                      </div>
+                    </li>
+                  );
+                }
 
-            const mins = isLive ? parseTime(entry.time) : null;
-            const departed = mins !== null && mins < nowMinutes;
-            const isNext = index === nextIndex;
-            const className = [departed && "departed", isNext && "next"].filter(Boolean).join(" ");
+                const mins = isLive ? parseTime(entry.time) : null;
+                const departed = mins !== null && mins < nowMinutes;
+                const isNext = index === nextIndex;
+                const className = [departed && "departed", isNext && "next"].filter(Boolean).join(" ");
 
-            return (
-              <li key={index} className={className || undefined} aria-current={isNext ? "time" : undefined}>
-                {entry.time}
-                {entry.note ? <span className="note"> ({entry.note})</span> : null}
-                {isNext && <span className="next-badge">{countdown(mins)}</span>}
-              </li>
-            );
-          })}
-        </ul>
-      )}
+                return (
+                  <li key={index} className={className || undefined} aria-current={isNext ? "time" : undefined}>
+                    {entry.time}
+                    {entry.note ? <span className="note"> ({entry.note})</span> : null}
+                    {isNext && <span className="next-badge">{countdown(mins)}</span>}
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        );
+      })}
 
       <button
         type="button"
@@ -175,19 +182,18 @@ export default function ScheduleResults({ periodId, routeId, direction, periodMe
 
       {/* Fresh question for each timetable the student looks at */}
       <ScheduleCheck
-        key={`${routeId}-${direction}-${periodId}-${dayGroup}`}
+        key={`${routeId}-${periodId}-${dayGroup}`}
         routeMeta={routeMeta}
-        direction={direction}
         periodMeta={periodMeta}
         dayGroup={dayGroup}
       />
 
       <MapModal
-        isOpen={mapOpen}
-        onClose={() => setMapOpen(false)}
-        note={selectedNote}
-        focusStep={focusStep}
-        subtitle={[routeMeta?.label, t(direction)].filter(Boolean).join(" · ")}
+        isOpen={Boolean(map)}
+        onClose={() => setMap(null)}
+        note={map?.note ?? null}
+        focusStep={map?.focusStep ?? null}
+        subtitle={[routeMeta?.label, map && t(map.direction)].filter(Boolean).join(" · ")}
       />
     </div>
   );

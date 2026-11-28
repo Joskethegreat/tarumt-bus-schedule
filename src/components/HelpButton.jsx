@@ -44,13 +44,13 @@ export default function HelpButton() {
     <div className="help" ref={rootRef}>
       <button
         type="button"
-        className="bar-btn help-toggle glass"
+        className="bar-btn help-toggle"
         onClick={() => setOpen((o) => !o)}
         aria-label={t("helpOpen")}
         aria-expanded={open}
         title={t("helpOpen")}
       >
-        <HelpIcon />
+        <HelpIcon size={18} />
       </button>
 
       {open && (
