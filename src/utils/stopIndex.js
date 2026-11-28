@@ -24,7 +24,8 @@ for (const stop of stops) {
 }
 
 const stopsById = new Map(stops.map((s) => [s.id, s]));
-const routeLabel = new Map(routes.map((r) => [r.id, r.label]));
+// Short names ("PV18 / Teratai") so a route fits beside To / From Campus on a row.
+const routeLabel = new Map(routes.map((r) => [r.id, r.shortLabel ?? r.label]));
 
 export function findStop(id) {
   return stopsById.get(id);
@@ -75,18 +76,20 @@ export function stopsInPeriod(periodId) {
     }));
 }
 
-// Whether any route has a timetable for this day / direction.
+// Whether any route has a timetable for this day (in this direction, if given).
 export function hasDayGroup(periodId, direction, dayGroup) {
-  return Object.values(schedules[periodId] ?? {}).some((r) => r?.[direction]?.[dayGroup]?.length);
+  const dirs = direction ? [direction] : ["toCampus", "fromCampus"];
+  return Object.values(schedules[periodId] ?? {}).some((r) => dirs.some((d) => r?.[d]?.[dayGroup]?.length));
 }
 
-// Every trip that passes `stopId`, earliest first. The same bus listed under
-// two routes (same time, same stops) comes back once with both routes.
+// Every trip that passes `stopId`, earliest first, in both directions unless
+// `direction` is given. The same bus listed under two routes (same time,
+// same stops) comes back once with both routes.
 export function tripsAtStop({ periodId, direction, dayGroup, stopId }) {
   const trips = new Map();
 
   for (const [routeId, dir, group, list] of lists(periodId)) {
-    if (dir !== direction || group !== dayGroup) continue;
+    if ((direction && dir !== direction) || group !== dayGroup) continue;
     let sequence = null;
     let note = null;
 
@@ -105,7 +108,7 @@ export function tripsAtStop({ periodId, direction, dayGroup, stopId }) {
       if (index === -1) continue;
 
       const tag = markerIndex === -1 ? entry.note || null : null;
-      const key = `${entry.time}|${note}|${startIndex}|${tag ?? ""}`;
+      const key = `${dir}|${entry.time}|${note}|${startIndex}|${tag ?? ""}`;
       const existing = trips.get(key);
       if (existing) {
         if (!existing.routes.some((r) => r.id === routeId)) existing.routes.push({ id: routeId, label: routeLabel.get(routeId) ?? routeId });
@@ -114,6 +117,7 @@ export function tripsAtStop({ periodId, direction, dayGroup, stopId }) {
       const start = sequence[startIndex];
       trips.set(key, {
         key,
+        direction: dir,
         time: entry.time,
         minutes: parseTime(entry.time),
         routes: [{ id: routeId, label: routeLabel.get(routeId) ?? routeId }],

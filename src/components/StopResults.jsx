@@ -4,16 +4,17 @@ import { useLanguage } from "../context/LanguageContext";
 import { tripsAtStop, hasDayGroup } from "../utils/stopIndex";
 import { findCurrentPeriod, todayDayGroup } from "../utils/today";
 
-// Every bus that passes one stop, from all routes, earliest first, with the
-// same Mon-Thu / Friday / Saturday tabs and "next bus" countdown as the route
-// timetable. Tapping a trip opens the route map zoomed to this stop.
+// Every bus that passes one stop, from all routes and both directions,
+// earliest first, with the same Mon-Thu / Friday / Saturday tabs and "next
+// bus" countdown as the route timetable. Tapping a trip opens the route map
+// zoomed to this stop.
 
-export default function StopResults({ periodId, stopMeta, direction, periodMeta }) {
+export default function StopResults({ periodId, stopMeta, periodMeta }) {
   const { t } = useLanguage();
   // Open on today's tab when there's a timetable for it.
   const [dayGroup, setDayGroup] = useState(() => {
     const today = todayDayGroup();
-    return today && hasDayGroup(periodId, direction, today) ? today : "monThu";
+    return today && hasDayGroup(periodId, null, today) ? today : "monThu";
   });
   const [mapTrip, setMapTrip] = useState(null);
   const [mapOpen, setMapOpen] = useState(false);
@@ -25,7 +26,7 @@ export default function StopResults({ periodId, stopMeta, direction, periodMeta 
     return () => clearInterval(id);
   }, []);
 
-  const trips = tripsAtStop({ periodId, direction, dayGroup, stopId: stopMeta.id });
+  const trips = tripsAtStop({ periodId, dayGroup, stopId: stopMeta.id });
 
   const availableDayGroups = ["monThu"];
   if (periodMeta?.hasFriday) availableDayGroups.push("friday");
@@ -51,29 +52,25 @@ export default function StopResults({ periodId, stopMeta, direction, periodMeta 
     return `${start} · ${t("stopPosition").replace("{n}", trip.position)}`;
   }
 
-  // The "times are for the first stop" reminder only matters when some bus
-  // reaches this stop after starting somewhere else.
-  // When every bus starts here, say so once instead of on every row.
-  // Off campus, a From Campus time is always when the bus left campus.
+  // Explain what the times mean. When every bus starts here, say so once
+  // instead of "Starts here" on every row. Off campus, a From Campus time is
+  // always when the bus left campus.
   const allStartHere = trips.every((trip) => trip.position === 1);
+  const allFromCampus = trips.every((trip) => trip.direction === "fromCampus");
   const hint = allStartHere
     ? t("stopHintStartsHere")
-    : direction === "fromCampus" && !stopMeta.campus
+    : allFromCampus && !stopMeta.campus
       ? t("stopHintFrom")
       : t("stopHintTo");
 
-  // When every bus here is on the same route(s), name them once under the
-  // heading instead of on every row.
+  // When every bus here goes the same way, or is on the same route(s), say
+  // that once under the heading instead of on every row.
+  const directions = new Set(trips.map((trip) => trip.direction));
+  const sharedDirection = directions.size === 1 ? trips[0].direction : null;
   const routeSets = new Set(trips.map((trip) => trip.routes.map((r) => r.id).join("+")));
   const sharedRoutes = routeSets.size === 1 ? trips[0].routes : null;
 
-  // "Buses to campus from East Campus" reads oddly, so campus stops say
-  // "To Campus buses at East Campus" instead.
-  const heading = (
-    stopMeta.campus
-      ? t("stopHeadingCampus").replace("{type}", t(direction))
-      : t(direction === "toCampus" ? "stopHeadingTo" : "stopHeadingFrom")
-  ).replace("{stop}", stopMeta.label);
+  const heading = t("stopHeading").replace("{stop}", stopMeta.label);
 
   return (
     <div className="results">
@@ -84,7 +81,7 @@ export default function StopResults({ periodId, stopMeta, direction, periodMeta 
               key={dg}
               className={dg === dayGroup ? "tab active" : "tab"}
               onClick={() => setDayGroup(dg)}
-              disabled={!hasDayGroup(periodId, direction, dg)}
+              disabled={!hasDayGroup(periodId, null, dg)}
             >
               {dayGroupLabels[dg]}
             </button>
@@ -93,7 +90,9 @@ export default function StopResults({ periodId, stopMeta, direction, periodMeta 
       )}
 
       <h3 className="stop-heading">{heading}</h3>
-      {sharedRoutes && <RouteChips routes={sharedRoutes} className="stop-shared-routes" />}
+      {trips.length > 0 && (sharedDirection || sharedRoutes) && (
+        <Chips direction={sharedDirection} routes={sharedRoutes} className="stop-shared-routes" />
+      )}
       {hint && trips.length > 0 && <p className="stop-hint">{hint}</p>}
 
       {trips.length === 0 ? (
@@ -116,7 +115,9 @@ export default function StopResults({ periodId, stopMeta, direction, periodMeta 
                     {trip.tag && <span className="note"> ({trip.tag})</span>}
                     {isNext && <span className="next-badge">{countdown(trip.minutes)}</span>}
                   </span>
-                  {!sharedRoutes && <RouteChips routes={trip.routes} />}
+                  {!(sharedDirection && sharedRoutes) && (
+                    <Chips direction={sharedDirection ? null : trip.direction} routes={sharedRoutes ? null : trip.routes} />
+                  )}
                   {!allStartHere && <span className="stop-trip-detail">{detail(trip)}</span>}
                 </button>
               </li>
@@ -130,16 +131,19 @@ export default function StopResults({ periodId, stopMeta, direction, periodMeta 
         onClose={() => setMapOpen(false)}
         note={mapTrip?.note}
         focusStep={mapTrip?.focusStep ?? null}
-        subtitle={[mapTrip?.routes.map((r) => r.label).join(" + "), t(direction)].filter(Boolean).join(" · ")}
+        subtitle={[mapTrip?.routes.map((r) => r.label).join(" + "), mapTrip && t(mapTrip.direction)].filter(Boolean).join(" · ")}
       />
     </div>
   );
 }
 
-function RouteChips({ routes, className = "" }) {
+// Which way the bus goes (To / From Campus) and which route(s) it is.
+function Chips({ direction, routes, className = "" }) {
+  const { t } = useLanguage();
   return (
     <span className={`stop-trip-routes ${className}`.trim()}>
-      {routes.map((route) => (
+      {direction && <span className={`dir-chip ${direction}`}>{t(direction)}</span>}
+      {routes?.map((route) => (
         <span key={route.id} className="route-chip">
           {route.label}
         </span>

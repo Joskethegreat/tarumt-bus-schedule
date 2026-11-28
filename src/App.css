@@ -823,6 +823,25 @@ select:has(option[value=""]:checked) {
   gap: 4px;
 }
 
+/* To Campus / From Campus on a stop's bus list */
+.dir-chip {
+  padding: 1px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--hairline);
+  color: var(--t2);
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.dir-chip.toCampus::before {
+  content: "↑ ";
+}
+
+.dir-chip.fromCampus::before {
+  content: "↓ ";
+}
+
 .route-chip {
   padding: 2px 8px;
   border-radius: 999px;

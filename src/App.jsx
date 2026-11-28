@@ -106,9 +106,10 @@ function App() {
   const periodMeta = periods.find((p) => p.id === periodId);
   const stopMeta = findStop(stopId);
 
-  // Only show results once all three choices are made.
+  // Only show results once the choices are made. By stop shows both
+  // directions together, so it needs only the stop.
   const showRouteResults = mode === "route" && routeId && direction && periodId;
-  const showStopResults = mode === "stop" && stopMeta && direction && periodId;
+  const showStopResults = mode === "stop" && stopMeta && periodId;
   const showResults = showRouteResults || showStopResults;
 
   return (
@@ -140,11 +141,13 @@ function App() {
 
       <ModeToggle value={mode} onChange={setMode} />
       {mode === "route" ? (
-        <RouteSelect routes={routes} value={routeId} onChange={setRouteId} />
+        <>
+          <RouteSelect routes={routes} value={routeId} onChange={setRouteId} />
+          <DirectionSelect value={direction} onChange={setDirection} />
+        </>
       ) : (
         <StopPicker stops={stopOptions} value={stopId} onChange={setStopId} />
       )}
-      <DirectionSelect value={direction} onChange={setDirection} />
       <PeriodSelect period={periodMeta} />
 
       {showRouteResults && (
@@ -159,10 +162,9 @@ function App() {
 
       {showStopResults && (
         <StopResults
-          key={`${stopId}-${direction}`}
+          key={stopId}
           periodId={periodId}
           stopMeta={stopMeta}
-          direction={direction}
           periodMeta={periodMeta}
         />
       )}
@@ -172,7 +174,7 @@ function App() {
       <div className="support-row">
         <FeedbackButton
           context={describeView(
-            mode === "stop" ? { stopMeta, direction, periodMeta } : { routeMeta, direction, periodMeta }
+            mode === "stop" ? { stopMeta, periodMeta } : { routeMeta, direction, periodMeta }
           )}
         />
         <CoffeeButton />
