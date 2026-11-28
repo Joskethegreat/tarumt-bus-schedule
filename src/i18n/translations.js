@@ -6,7 +6,6 @@ export const translations = {
     appSubtitle: "Bus Schedule Finder",
     disclaimerButton: "Disclaimer",
     disclaimerDismiss: "Got it",
-    introText: "Search your bus schedule easily.",
     disclaimer:
       "This is not an official TARUMT website. Schedules and routes may be inaccurate.",
 
@@ -145,7 +144,6 @@ export const translations = {
     appSubtitle: "Pencari Jadual Bas",
     disclaimerButton: "Penafian",
     disclaimerDismiss: "Faham",
-    introText: "Cari jadual bas anda dengan mudah.",
     disclaimer:
       "Ini bukan laman web rasmi TARUMT. Jadual dan laluan mungkin tidak tepat.",
 
@@ -284,7 +282,6 @@ export const translations = {
     appSubtitle: "巴士时刻表查询",
     disclaimerButton: "免责声明",
     disclaimerDismiss: "知道了",
-    introText: "轻松查询您的巴士时刻表。",
     disclaimer: "本网站并非TARUMT官方网站。时刻表与路线可能不准确。",
 
     busRouteLabel: "巴士路线",

@@ -183,9 +183,6 @@ function App() {
       <h1>TARUMT</h1>
       <h2>{t("appSubtitle")}</h2>
       <br></br>
-      <p>
-        {t("introText")}
-      </p>
       <Disclaimer />
       <div style={{ height: "20px" }}></div> 
 
