@@ -20,6 +20,7 @@ export default function StopResults({ periodId, fromMeta, toMeta, periodMeta }) 
   });
   const [mapTrip, setMapTrip] = useState(null);
   const [mapOpen, setMapOpen] = useState(false);
+  const [showEarlier, setShowEarlier] = useState(false);
   const [now, setNow] = useState(() => new Date());
 
   // Keep the "next bus" countdown current.
@@ -41,6 +42,12 @@ export default function StopResults({ periodId, fromMeta, toMeta, periodMeta }) 
     Boolean(periodMeta && findCurrentPeriod([periodMeta], now)) && dayGroup === todayDayGroup(now);
   const nowMinutes = now.getHours() * 60 + now.getMinutes();
   const nextIndex = isLive ? trips.findIndex((trip) => trip.minutes !== null && trip.minutes >= nowMinutes) : -1;
+  // On today's tab the list starts at the next bus; the ones that already
+  // left fold into a "Show earlier buses" toggle so there's nothing to
+  // scroll past. When every bus has left, they all fold away.
+  const allDeparted = isLive && trips.length > 0 && nextIndex === -1;
+  const earlierCount = !isLive ? 0 : allDeparted ? trips.length : nextIndex;
+  const hiddenCount = showEarlier ? 0 : earlierCount;
 
   function countdown(mins) {
     const diff = mins - nowMinutes;
@@ -106,8 +113,24 @@ export default function StopResults({ periodId, fromMeta, toMeta, periodMeta }) 
       {trips.length === 0 ? (
         <p className="no-data">{t(isPair ? "noDirectBus" : "stopNoTrips")}</p>
       ) : (
+        <>
+        {earlierCount > 0 && (
+          <button
+            type="button"
+            className="earlier-toggle"
+            aria-expanded={showEarlier}
+            onClick={() => setShowEarlier((v) => !v)}
+          >
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d={showEarlier ? "m6 15 6-6 6 6" : "m6 9 6 6 6-6"} />
+            </svg>
+            {showEarlier ? t("hideEarlierBuses") : t("showEarlierBuses").replace("{n}", earlierCount)}
+          </button>
+        )}
+        {allDeparted && !showEarlier && <p className="no-data">{t("noMoreBusesToday")}</p>}
         <ul className="time-list stop-trips">
-          {trips.map((trip, index) => {
+          {trips.slice(hiddenCount).map((trip, i) => {
+            const index = i + hiddenCount;
             const departed = isLive && trip.minutes !== null && trip.minutes < nowMinutes;
             const isNext = index === nextIndex;
             const className = [departed && "departed", isNext && "next"].filter(Boolean).join(" ");
@@ -141,6 +164,7 @@ export default function StopResults({ periodId, fromMeta, toMeta, periodMeta }) 
             );
           })}
         </ul>
+        </>
       )}
 
       <MapModal

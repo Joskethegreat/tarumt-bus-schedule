@@ -76,6 +76,9 @@ export const translations = {
     etaInfoTip: "Get to your stop a few minutes early. Times without “est.” come straight from the timetable.",
     stopHintStartsHere: "Every bus starts here, so these are exact departure times.",
     stopNoTrips: "No buses stop here on this day.",
+    showEarlierBuses: "Show earlier buses ({n})",
+    hideEarlierBuses: "Hide earlier buses",
+    noMoreBusesToday: "No more buses today.",
 
     shareTitle: "Share to your friends!",
     visitsLabel: "Visits:",
@@ -216,6 +219,9 @@ export const translations = {
     etaInfoTip: "Tiba di perhentian beberapa minit lebih awal. Masa tanpa “anggaran” diambil terus dari jadual.",
     stopHintStartsHere: "Semua bas bermula di sini, jadi ini ialah waktu bertolak yang tepat.",
     stopNoTrips: "Tiada bas berhenti di sini pada hari ini.",
+    showEarlierBuses: "Tunjuk bas lebih awal ({n})",
+    hideEarlierBuses: "Sembunyi bas lebih awal",
+    noMoreBusesToday: "Tiada lagi bas hari ini.",
 
     shareTitle: "Kongsi dengan rakan anda!",
     visitsLabel: "Lawatan:",
@@ -355,6 +361,9 @@ export const translations = {
     etaInfoTip: "请提早几分钟到站。没有标“预计”的时间直接取自时刻表。",
     stopHintStartsHere: "所有巴士都从本站出发，因此这些是准确的发车时间。",
     stopNoTrips: "这一天没有巴士停靠本站。",
+    showEarlierBuses: "显示较早的巴士（{n}）",
+    hideEarlierBuses: "隐藏较早的巴士",
+    noMoreBusesToday: "今天已没有巴士。",
 
     shareTitle: "分享给朋友！",
     visitsLabel: "访问量：",

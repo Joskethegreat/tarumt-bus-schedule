@@ -1034,6 +1034,35 @@ select:has(option[value=""]:checked) {
   padding: 0;
 }
 
+/* "Show earlier buses": folds away the buses that already left today */
+.earlier-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  min-height: 44px;
+  margin: 0 0 8px;
+  padding: 8px 12px;
+  border: 1px dashed var(--list-border);
+  border-radius: 10px;
+  background: none;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--t3);
+  cursor: pointer;
+}
+
+.earlier-toggle:active {
+  background: var(--chip-bg);
+}
+
+.earlier-toggle:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 1px;
+}
+
 .stop-trips > li.next {
   padding: 0 8px;
 }
