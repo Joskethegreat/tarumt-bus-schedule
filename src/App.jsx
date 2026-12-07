@@ -274,7 +274,7 @@ function App() {
           {t("footerDesigned")}
         </p>
 
-        <p className="footer-text"><i>{t("footerLastUpdated")} 28 Nov 2026</i></p>
+        <p className="footer-text"><i>{t("footerLastUpdated")} 8 Dec 2026</i></p>
 
         <nav className="footer-links" aria-label={t("footerInfo")}>
           <FeedbackButton
