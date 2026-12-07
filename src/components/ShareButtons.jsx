@@ -1,6 +1,6 @@
 import { useLanguage } from "../context/LanguageContext";
 
-const SHARE_URL = "https://joskethegreat.github.io/tarumt-bus-schedule/";
+const SHARE_URL = "https://tarumtbusfinder.online/";
 const SHARE_TEXT = `Need to see when TARUMT bus arrives? Now you can!\n\n${SHARE_URL}`;
 
 async function shareViaApp(appName, fallbackUrl) {
